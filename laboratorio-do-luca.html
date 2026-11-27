@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Laboratório do Luca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF4DE; --bg2:#E6F2FF; --card:#FFFFFF; --ink:#23224A; --muted:#6B6A8E; --line:#23224A;
+  --dot:rgba(35,34,74,.08);
+  --red:#FF6B57; --sun:#FFC93C; --mint:#3DDC97; --sky:#4DA8FF; --grape:#8E5CF7; --pink:#FF7EAD;
+  --ok:#1FA862; --bad:#FF5A5A;
+  --shadow:0 6px 0 var(--line);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161A38; --bg2:#222A57; --card:#2A3166; --ink:#F6F5FF; --muted:#B9B8E0; --line:#0A0C20;
+    --dot:rgba(255,255,255,.06); --ok:#4BE39A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161A38; --bg2:#222A57; --card:#2A3166; --ink:#F6F5FF; --muted:#B9B8E0; --line:#0A0C20;
+  --dot:rgba(255,255,255,.06); --ok:#4BE39A; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{min-height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{min-height:100%;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.7px,transparent 1.9px);background-size:26px 26px;color:var(--ink);font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+#app{max-width:760px;margin:0 auto;padding:16px 16px 48px;animation:screenIn .3s ease-out}
+.reading{font-family:'Andika','Baloo 2',system-ui,sans-serif}
+
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:800;font-size:1.05rem;box-shadow:0 3px 0 var(--line)}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.btn{position:relative;overflow:hidden;border:3px solid var(--line);border-radius:22px;padding:12px 20px;font-weight:800;font-size:1.25rem;background:var(--sun);color:#23224A;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.big{font-size:1.6rem;padding:16px 24px;width:100%}
+.btn.small{font-size:1rem;padding:6px 14px;border-radius:14px;box-shadow:0 3px 0 var(--line)}
+.btn.go{background:var(--mint)} .btn.album{background:var(--sky)} .btn.chest{background:var(--pink)} .btn.ghost{background:var(--card);color:var(--ink)}
+.btn.locked{background:var(--card);color:var(--ink);pointer-events:none}
+.btn .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--mint);opacity:.55;transition-property:width;transition-timing-function:linear}
+.btn .lbl{position:relative}
+.card{background:var(--card);border:3px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:18px}
+
+/* Home */
+.home-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.home-top .parents{margin-left:auto;cursor:pointer}
+.title-kicker{text-align:center;font-weight:800;font-size:1.35rem;color:var(--muted);margin-top:14px}
+.title{text-align:center;font-size:clamp(3.4rem,17vw,6.4rem);line-height:1;font-weight:800;letter-spacing:.03em;-webkit-text-stroke:3px var(--line);paint-order:stroke fill;margin-top:4px}
+.title span{display:inline-block;animation:wobble 2.6s ease-in-out infinite;animation-delay:var(--d);text-shadow:0 6px 0 var(--line)}
+@keyframes wobble{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.bip-wrap{display:flex;align-items:center;gap:14px;margin:18px 0}
+.bip{font-size:4.4rem;line-height:1;animation:float 3s ease-in-out infinite;flex:none;background:none;border:none;display:inline-block}
+.bip.sleep{animation:none;opacity:.8}
+.bip.spin{animation:spin .8s ease-in-out}
+.bubble{position:relative;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:12px 16px;font-weight:700;font-size:1.15rem;box-shadow:0 4px 0 var(--line);line-height:1.35}
+.bubble::before{content:"";position:absolute;left:-11px;top:50%;width:18px;height:18px;background:var(--card);border-left:3px solid var(--line);border-bottom:3px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.levelcard{font-size:1.15rem;font-weight:700}
+.levelcard small{display:block;color:var(--muted);font-weight:700;margin-top:6px}
+.bar{height:16px;border:3px solid var(--line);border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--mint)}
+.menu{display:grid;gap:14px;margin-top:18px}
+.menu.row2{grid-template-columns:1fr 1fr}
+
+/* Mood + portais */
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:2px;color:#23224A;font-weight:800;font-size:1.4rem;padding:18px 10px;border:3px solid var(--line);border-radius:28px;box-shadow:var(--shadow);background:var(--c)}
+.mood .em{font-size:4rem;line-height:1.1;display:inline-block}
+.mood:hover .em{animation:spin .7s}
+.mood:active,.portal:active,.page:active,.sticker:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.portals{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.portal{border:3px solid var(--line);border-radius:999px 999px 28px 28px;background:var(--c);color:#23224A;padding:28px 12px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:1.45rem;font-weight:800;position:relative;overflow:hidden}
+.portal::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.35) 0 12deg,transparent 12deg 24deg);animation:spin 14s linear infinite;pointer-events:none}
+.portal>*{position:relative}
+.portal .em{font-size:4.4rem;line-height:1.1;animation:float 3s ease-in-out infinite}
+.portal.locked{background:var(--bg2);color:var(--muted);border-style:dashed;box-shadow:none;font-size:1.2rem}
+.portal.locked::before{display:none}
+.portal.locked .em{filter:brightness(0);opacity:.25;animation:none}
+.portal.locked .pad{position:absolute;top:10px;right:14px;font-size:1.6rem}
+.portal.wiggle{animation:wiggle .5s}
+.sec-title{font-weight:800;font-size:1.25rem;margin:22px 0 10px}
+.link{background:none;border:none;font-weight:800;color:var(--muted);font-size:1.1rem;margin:16px auto 0;display:block;text-decoration:underline dotted}
+.warp{position:fixed;left:50%;top:50%;width:40px;height:40px;border-radius:50%;background:var(--c);border:5px solid #23224A;transform:translate(-50%,-50%) scale(0);animation:warp .65s ease-in forwards;z-index:70;transition:opacity .35s}
+.warp.out{opacity:0}
+
+/* Missão */
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:var(--card)}
+.dots i.done{background:var(--mint)} .dots i.now{background:var(--sun);transform:scale(1.2)}
+.act{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.bipline{display:flex;align-items:center;gap:12px;align-self:stretch;justify-content:center}
+.bip.mini{font-size:3rem}
+.bubble.small{font-size:1.2rem;padding:8px 14px;min-height:2.2em}
+.bip.jump{animation:jump .6s ease-out}
+.bip.nope{animation:nope .5s}
+.pic{font-size:6rem;line-height:1.15;background:var(--bg2);border:3px solid var(--line);border-radius:28px;padding:8px 28px;box-shadow:0 4px 0 var(--line)}
+.pic.big{font-size:7.4rem;animation:pop .5s}
+.word{font-size:clamp(2.6rem,12vw,4.4rem);font-weight:700;letter-spacing:.08em;line-height:1.15}
+.karaoke .syl{animation:sylbounce .5s ease-out both;animation-delay:calc(var(--i) * .35s + .2s)}
+.slots,.tiles,.choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.slot,.gap{min-width:86px;height:78px;border:3px dashed var(--muted);border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-family:'Andika','Baloo 2',sans-serif;font-size:2.3rem;font-weight:700;padding:0 12px;vertical-align:middle}
+.gap{animation:pulse 1.4s ease-in-out infinite;color:var(--muted)}
+.slot.filled,.gap.filled{border-style:solid;border-color:var(--line);background:var(--mint);color:#23224A;animation:pop .35s}
+.tile{min-width:86px;height:78px;font-size:2.3rem;font-weight:700;background:var(--sky);color:#23224A;border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:0 14px}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.tile.used{visibility:hidden}
+.tile.hint{animation:pulse .8s ease-in-out infinite}
+.tile.wrong{background:var(--bad);opacity:.45}
+.choice{border:3px solid var(--line);border-radius:22px;background:var(--card);box-shadow:0 5px 0 var(--line);padding:10px 16px}
+.pic-choice{font-size:4.4rem;line-height:1.15;min-width:116px}
+.word-choice{font-size:2.1rem;font-weight:700;min-width:150px;padding:14px 18px;letter-spacing:.05em}
+.choice.right{background:var(--mint);color:#23224A}
+.choice.wrong{background:var(--bad);opacity:.45}
+.help{background:none;border:none;font-weight:800;color:var(--muted);font-size:1.05rem;text-decoration:underline dotted}
+.praise{font-size:2.1rem;font-weight:800;color:var(--ok)}
+.syl{display:inline-block}
+.dash{color:var(--muted);margin:0 .08em}
+.fact{background:var(--bg2);border:3px solid var(--line);border-radius:20px;padding:14px 16px;font-size:1.2rem;text-align:left;display:flex;gap:12px;align-items:center;line-height:1.35;max-width:560px}
+.spk{flex:none;font-size:1.5rem;border:3px solid var(--line);border-radius:50%;width:54px;height:54px;background:var(--sun);color:#23224A;box-shadow:0 3px 0 var(--line)}
+.spk[disabled]{opacity:.4}
+.flystar{position:fixed;z-index:80;font-size:2.2rem;pointer-events:none}
+
+/* Caixa misteriosa */
+.box-stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+.mbox{font-size:7.5rem;line-height:1;background:none;border:none;animation:float 2s ease-in-out infinite;transition:transform .15s}
+.mbox.jolt{animation:jolt .25s}
+.mbox.rumble{animation:boxshake .12s linear infinite}
+.bigem{position:relative;z-index:1;font-size:5rem;line-height:1.1;animation:flipin .7s cubic-bezier(.2,1.4,.4,1)}
+.bip.dance{animation:dance .5s ease-in-out infinite}
+.bip .hat,.bigem .hat{position:absolute;left:50%;top:-.42em;transform:translateX(-50%) rotate(-10deg);font-size:.62em;line-height:1}
+.bip,.bigem{position:relative}
+.bip.hashat{margin-top:.35em}
+.notes{position:absolute;inset:0;pointer-events:none;font-size:2rem}
+.notes span{position:absolute;bottom:10%;animation:noteup 1.6s ease-out infinite}
+.peek .em{filter:brightness(0);animation:peek 2.4s ease-in-out infinite}
+.video-wrap{position:relative}
+.vshield{position:absolute;inset:0;background:transparent;border:none;display:flex;align-items:center;justify-content:center;z-index:2}
+.vicon{font-size:3.4rem;width:112px;height:112px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;border:4px solid #fff}
+.vicon.hide{opacity:0}
+.vmsg{font-weight:800;min-height:1.3em;line-height:1.35}
+.vmsg small{display:block;color:var(--muted);font-weight:700;margin-top:4px}
+.wardrobe .sticker.on{outline:5px solid var(--mint);outline-offset:-2px}
+@keyframes jolt{0%{transform:scale(1)}50%{transform:scale(1.25) rotate(10deg)}100%{transform:scale(1)}}
+@keyframes dance{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(14deg) translateY(-14px)}}
+@keyframes noteup{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-140px) rotate(20deg);opacity:0}}
+@keyframes peek{0%,60%,100%{filter:brightness(0)}25%,35%{filter:none}}
+
+.reveal{position:relative;width:100%;display:flex;justify-content:center;padding:26px 0;overflow:hidden;border-radius:24px}
+.rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(255,201,60,.45) 0 10deg,transparent 10deg 20deg);animation:spin 9s linear infinite}
+.sticker.bigs{width:180px;aspect-ratio:3/4;position:relative;z-index:1;animation:flipin .7s cubic-bezier(.2,1.4,.4,1)}
+.sticker.bigs .em{font-size:5.4rem}
+.sticker.bigs .reading{font-size:1.5rem}
+
+/* Fim */
+.end{text-align:center}
+.end h2{font-size:2.2rem;line-height:1.1;margin-bottom:6px}
+.trophy{font-size:6rem;animation:float 2s ease-in-out infinite}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{padding:12px 6px;display:flex;flex-direction:column;align-items:center;font-size:1.6rem;border-radius:22px}
+.stat small{font-size:.9rem;color:var(--muted);font-weight:700;line-height:1.1}
+.levelup{position:relative;overflow:hidden;background:var(--sun);color:#23224A;font-size:1.4rem;font-weight:800;margin-bottom:14px}
+.levelup>*{position:relative}
+.secret{margin-bottom:14px}
+.secret-title{font-weight:800;font-size:1.3rem;margin-bottom:10px}
+.secret-word{display:inline-flex;align-items:center;gap:10px;background:var(--grape);color:#fff;border:3px solid var(--line);border-radius:20px;padding:8px 18px;font-size:2rem;font-weight:700;box-shadow:0 4px 0 var(--line);margin:4px}
+.secret-word .reading{filter:blur(7px);transition:filter .6s}
+.secret-word.open .reading{filter:none}
+.prize{background:var(--pink);color:#23224A;font-weight:800;font-size:1.3rem;display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:14px}
+
+/* Álbum */
+.h{font-size:2rem;font-weight:800;line-height:1.1}
+.sub{color:var(--muted);font-weight:700;margin:4px 0 14px}
+.back{background:none;border:none;font-weight:800;font-size:1.15rem;color:var(--muted);margin-bottom:6px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.page{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--c);color:#23224A;border:3px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:14px;font-size:1.2rem}
+.page .em{font-size:3.2rem;line-height:1.15}
+.page .bar{width:100%}
+.page small{font-weight:800}
+.page.special{background:linear-gradient(135deg,#FFE27A,#FF9EC7)}
+.page.locked{background:var(--bg2);color:var(--muted);border-style:dashed;box-shadow:none}
+.page.locked .em{filter:brightness(0);opacity:.25}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.sticker{aspect-ratio:3/4;border:3px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;position:relative;overflow:hidden;text-align:center;color:var(--ink)}
+.sticker .em{font-size:3.4rem;line-height:1.15}
+.sticker .reading{font-size:1.05rem;font-weight:700;word-break:break-word}
+.sticker small{font-size:.8rem;color:var(--muted);font-weight:700;line-height:1.1}
+.sticker.locked{background:var(--bg2);border-style:dashed;box-shadow:none}
+.sticker.locked .em{filter:brightness(0);opacity:.2}
+.sticker.gold{background:linear-gradient(135deg,#FFF3C4,#F5B800,#FFE7A0,#D99A00,#FFF3C4);background-size:300% 300%;animation:holo 3s linear infinite;color:#23224A}
+.sticker.gold::after{content:"🥇";position:absolute;top:4px;right:6px;font-size:1.2rem}
+.sticker.gold small{color:#23224A}
+.sticker.shiny{background:linear-gradient(120deg,#FFE27A,#FF9EC7,#9ED8FF,#B9FFCF,#FFE27A);background-size:300% 300%;animation:holo 4s linear infinite;color:#23224A}
+.sticker.shiny::after{content:"✨";position:absolute;top:4px;right:6px;font-size:1.2rem}
+.sticker.shiny small{color:#23224A}
+.shinyfx{background:linear-gradient(120deg,#FFE27A,#FF9EC7,#9ED8FF,#B9FFCF,#FFE27A);background-size:300% 300%;animation:holo 4s linear infinite}
+
+/* Prêmios */
+.rewards{display:grid;gap:12px}
+.reward{display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px}
+.reward .em{font-size:3rem;line-height:1}
+.rbody{flex:1;display:flex;flex-direction:column;gap:2px;font-size:1.2rem;min-width:0}
+.rbody small{color:var(--muted);font-weight:700;font-size:.95rem}
+.lock{font-size:2rem}
+
+/* Modal + toast */
+.modal-back{position:fixed;inset:0;background:rgba(20,18,50,.6);display:flex;align-items:center;justify-content:center;padding:18px;z-index:40}
+.modal{max-width:540px;width:100%;max-height:92vh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;animation:pop .25s}
+.modal.video{max-width:920px}
+.video-wrap{width:100%;aspect-ratio:16/9;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#000}
+.video-wrap iframe{width:100%;height:100%;border:0;display:block}
+.gate-q{font-size:2.6rem;font-weight:800}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;padding:10px 18px;border-radius:999px;z-index:90;max-width:90vw;text-align:center;animation:pop .3s}
+
+/* Admin */
+.admin{font-size:1rem}
+.admin-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.admin-head h2{font-size:1.7rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:6px}
+.tab{flex:none;border:3px solid var(--line);border-radius:14px;padding:6px 12px;font-weight:800;background:var(--card)}
+.tab.on{background:var(--sun);color:#23224A}
+.admin-body{display:grid;gap:14px}
+.admin .card{padding:14px;border-radius:20px;box-shadow:0 4px 0 var(--line)}
+.admin h3{font-size:1.25rem;margin-bottom:8px}
+.warnbox{background:#FFE1DC;color:#7A1F12;border:3px solid #7A1F12;border-radius:16px;padding:12px;font-weight:700;line-height:1.4}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{border:2px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--bg2)}
+.kpi b{font-size:1.4rem;display:block;line-height:1.2}
+.kpi small{color:var(--muted);font-weight:700}
+.list{display:grid;gap:6px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--bg2)}
+.li.col{flex-direction:column;align-items:stretch}
+.li.flash{animation:flash 1.6s ease-out 2}
+.li-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:0 8px;font-size:.8rem;font-weight:800;background:var(--sun);color:#23224A}
+.badge.l2{background:var(--sky)} .badge.l3{background:var(--pink)}
+.form{display:grid;gap:10px}
+.form label{font-weight:700;font-size:.95rem;display:grid;gap:4px}
+.form label.sw,.sw{display:flex;align-items:center;gap:8px;font-weight:700}
+.sw input{width:22px;height:22px;accent-color:#3DDC97;flex:none}
+.inp{width:100%;font-size:1.05rem;padding:9px 12px;border:3px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--ink)}
+.inp.big{font-size:2rem;text-align:center}
+.inp.mini{width:auto;font-size:.9rem;padding:3px 8px;border-width:2px;border-radius:10px}
+textarea.inp{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+.hint{color:var(--muted);font-size:.92rem;line-height:1.4}
+.msg{font-weight:800;color:var(--ok);min-height:1.2em;line-height:1.35}
+.msg.err{color:var(--bad)}
+.icon-btn{border:2px solid var(--line);border-radius:10px;background:var(--card);padding:2px 9px;font-size:1.05rem;flex:none}
+details summary{cursor:pointer;font-weight:700;margin:6px 0}
+.mini{height:8px;border:2px solid var(--line);border-radius:99px;background:var(--card);overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-left:6px}
+.mini i{display:block;height:100%;background:var(--mint)}
+
+/* Efeitos */
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.confetti i{position:absolute;top:-24px;width:11px;height:17px;border-radius:3px;border:2px solid #23224A;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shakeX{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1);box-shadow:0 0 0 7px var(--sun)}}
+@keyframes holo{to{background-position:300% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes jump{0%{transform:translateY(0)}35%{transform:translateY(-26px) rotate(-12deg)}65%{transform:translateY(0) rotate(8deg)}100%{transform:rotate(0)}}
+@keyframes nope{0%,100%{transform:rotate(0)}20%{transform:rotate(-18deg)}40%{transform:rotate(16deg)}60%{transform:rotate(-12deg)}80%{transform:rotate(8deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes sylbounce{0%{transform:translateY(0)}40%{transform:translateY(-14px);color:var(--grape)}100%{transform:translateY(0)}}
+@keyframes boxshake{0%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.08)}100%{transform:rotate(-8deg) scale(1)}}
+@keyframes flipin{0%{transform:rotateY(90deg) scale(.4)}100%{transform:rotateY(0) scale(1)}}
+@keyframes warp{to{transform:translate(-50%,-50%) scale(60)}}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{background:var(--sun)}100%{background:var(--bg2)}}
+.shake{animation:shakeX .4s}
+.pop{animation:pop .35s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media (max-width:420px){.btn.big{font-size:1.35rem}.pic{font-size:5rem}.pic.big{font-size:6.2rem}.tile,.slot,.gap{min-width:68px;height:68px;font-size:1.9rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+/* ================= CONTEÚDO ================= */
+const CONTENT_VERSION=2;
+const COLORS=['#FF6B57','#FFC93C','#3DDC97','#4DA8FF','#8E5CF7','#FF7EAD'];
+const PASTELS=['#8FC8FF','#8EEBB8','#FFD96B','#7FE3F0','#FF9EC0','#C3A8FF','#FFB38A','#D4F07A'];
+const W=(w,s,e,en,c)=>({w,s,e,en,c});
+const T=(id,name,emoji,color,lv,words)=>({id,name,emoji,color,lv,words});
+const DEFAULT_THEMES=[
+ T('espaco','Espaço','🚀','#8FC8FF',1,[
+  W('LUA','LU-A','🌙','moon','A Lua não tem luz própria: ela brilha porque reflete a luz do Sol!'),
+  W('NAVE','NA-VE','🛸','spaceship','Naves espaciais levam pessoas e robôs para explorar o espaço!'),
+  W('ROBÔ','RO-BÔ','🤖','robot','Já existem robôs passeando em Marte e mandando fotos para a Terra!'),
+  W('BOTA','BO-TA','🥾','boot','As pegadas dos astronautas continuam na Lua até hoje, porque lá não tem vento!'),
+  W('SOL','SOL','☀️','sun','O Sol é uma estrela tão grande que caberia mais de um milhão de Terras dentro dele!'),
+  W('COMETA','CO-ME-TA','☄️','comet','Cometas são bolas de gelo e poeira que ganham uma cauda brilhante perto do Sol!'),
+  W('LUNETA','LU-NE-TA','🔭','telescope','Com uma luneta dá para ver as crateras da Lua!'),
+  W('SATÉLITE','SA-TÉ-LI-TE','🛰️','satellite','Satélites giram em volta da Terra e ajudam a prever se vai chover!'),
+  W('GALÁXIA','GA-LÁ-XI-A','🌌','galaxy','Nossa galáxia se chama Via Láctea e tem bilhões de estrelas!'),
+  W('ALIENÍGENA','A-LI-E-NÍ-GE-NA','👽','alien','Ninguém nunca encontrou um alienígena, mas cientistas procuram vida em outros planetas!'),
+  W('FOGUETE','FO-GUE-TE','🚀','rocket','O foguete sobe porque empurra gases quentes para baixo com muita força!'),
+  W('PLANETA','PLA-NE-TA','🪐','planet','Saturno tem anéis feitos de gelo e pedrinhas!'),
+  W('ESTRELA','ES-TRE-LA','⭐','star','As estrelas parecem piscar porque o ar em volta da Terra se mexe!'),
+  W('TERRA','TER-RA','🌍','Earth','A Terra dá uma volta inteira em torno do Sol a cada ano!'),
+  W('ASTRONAUTA','AS-TRO-NAU-TA','🧑‍🚀','astronaut','Na estação espacial, os astronautas flutuam e dormem presos em sacos de dormir!')]),
+ T('bichos','Bichos incríveis','🦁','#C3A8FF',1,[
+  W('SAPO','SA-PO','🐸','frog','O sapo bebe água pela pele!'),
+  W('PATO','PA-TO','🦆','duck','As penas do pato não deixam a água entrar!'),
+  W('GATO','GA-TO','🐱','cat','Os gatos dormem mais da metade do dia!'),
+  W('VACA','VA-CA','🐄','cow','A vaca tem um estômago dividido em quatro partes!'),
+  W('LOBO','LO-BO','🐺','wolf','Os lobos uivam para conversar com o grupo, mesmo de longe!'),
+  W('RATO','RA-TO','🐭','mouse','Os ratos dão risadinhas quando sentem cócegas, mas tão fininhas que a gente não escuta!'),
+  W('MACACO','MA-CA-CO','🐒','monkey','Alguns macacos usam pedras como ferramentas!'),
+  W('JACARÉ','JA-CA-RÉ','🐊','alligator','Os parentes do jacaré já viviam no tempo dos dinossauros!'),
+  W('CAVALO','CA-VA-LO','🐴','horse','O cavalo consegue dormir em pé!'),
+  W('GIRAFA','GI-RA-FA','🦒','giraffe','A língua da girafa é escura e bem comprida!'),
+  W('CAMELO','CA-ME-LO','🐫','camel','A corcova do camelo guarda gordura, não água!'),
+  W('LEÃO','LE-ÃO','🦁','lion','O rugido do leão pode ser ouvido a quilômetros de distância!'),
+  W('ZEBRA','ZE-BRA','🦓','zebra','Cada zebra tem listras diferentes, como uma impressão digital!'),
+  W('COELHO','CO-E-LHO','🐰','rabbit','Os dentes do coelho não param de crescer!'),
+  W('PINGUIM','PIN-GUIM','🐧','penguin','O pinguim é uma ave que não voa, mas nada super bem!')]),
+ T('oceano','Fundo do mar','🐠','#7FE3F0',1,[
+  W('FOCA','FO-CA','🦭','seal','As focas seguram a respiração por muito tempo embaixo d’água!'),
+  W('SIRI','SI-RI','🦀','crab','O siri anda de lado!'),
+  W('BOTO','BO-TO','🐬','dolphin','O boto-cor-de-rosa vive nos rios da Amazônia!'),
+  W('LULA','LU-LA','🦑','squid','A lula solta tinta para fugir dos perigos!'),
+  W('MEDUSA','ME-DU-SA','🪼','jellyfish','As medusas existem há mais tempo que os dinossauros!'),
+  W('PEIXE','PEI-XE','🐟','fish','Os peixes respiram pelas guelras!'),
+  W('BALEIA','BA-LEI-A','🐋','whale','A baleia-azul é o maior animal que já existiu na Terra!'),
+  W('POLVO','POL-VO','🐙','octopus','O polvo tem três corações e sangue azul!'),
+  W('TUBARÃO','TU-BA-RÃO','🦈','shark','Os tubarões trocam de dente a vida inteira!'),
+  W('CONCHA','CON-CHA','🐚','shell','Conchas são as casinhas de alguns animais do mar!'),
+  W('ONDA','ON-DA','🌊','wave','As ondas são feitas pelo vento soprando na água!'),
+  W('CORAL','CO-RAL','🪸','coral','Os corais parecem plantas, mas são animais!'),
+  W('TARTARUGA','TAR-TA-RU-GA','🐢','turtle','Algumas tartarugas marinhas vivem mais de 50 anos!')]),
+ T('corpo','Corpo humano','🫀','#FF9EC0',1,[
+  W('PÉ','PÉ','🦶','foot','Cada pé tem 26 ossinhos!'),
+  W('BOCA','BO-CA','👄','mouth','Sua boca faz saliva para ajudar a engolir a comida!'),
+  W('DEDO','DE-DO','☝️','finger','Sua impressão digital é única: ninguém no mundo tem uma igual!'),
+  W('CABELO','CA-BE-LO','💇','hair','O cabelo cresce mais ou menos um centímetro por mês!'),
+  W('OLHO','O-LHO','👁️','eye','Seus olhos piscam umas 15 vezes por minuto!'),
+  W('NARIZ','NA-RIZ','👃','nose','O nariz consegue sentir milhares de cheiros diferentes!'),
+  W('ORELHA','O-RE-LHA','👂','ear','O menor osso do corpo fica escondido dentro da orelha!'),
+  W('CÉREBRO','CÉ-RE-BRO','🧠','brain','O cérebro manda mensagens para o corpo todo, super rápido!'),
+  W('CORAÇÃO','CO-RA-ÇÃO','🫀','heart','O coração bate umas 100 mil vezes por dia!'),
+  W('PULMÃO','PUL-MÃO','🫁','lung','Os pulmões enchem de ar como balões quando você respira!'),
+  W('MÃO','MÃO','✋','hand','Cada mão tem 27 ossos!'),
+  W('DENTE','DEN-TE','🦷','tooth','Os dentes de leite caem para dar lugar aos dentes de adulto!'),
+  W('OSSO','OS-SO','🦴','bone','Um bebê nasce com mais ossos que um adulto, e alguns se juntam enquanto ele cresce!'),
+  W('PERNA','PER-NA','🦵','leg','Dentro da perna fica o fêmur, o maior osso do corpo!'),
+  W('LÍNGUA','LÍN-GUA','👅','tongue','A língua sente doce, salgado, azedo e amargo!')]),
+ T('cozinha','Cozinha cientista','🍳','#FFB38A',1,[
+  W('BOLO','BO-LO','🎂','cake','O fermento solta bolhinhas de gás que fazem o bolo crescer!'),
+  W('UVA','U-VA','🍇','grape','A uva-passa é uma uva que secou ao sol!'),
+  W('PERA','PE-RA','🍐','pear','A pera amadurece melhor depois de colhida!'),
+  W('SUCO','SU-CO','🧃','juice','Suco de limão impede a maçã cortada de ficar marrom!'),
+  W('MAÇÃ','MA-ÇÃ','🍎','apple','A maçã boia na água porque tem muito ar dentro!'),
+  W('OVO','O-VO','🥚','egg','Gire um ovo na mesa: o cozido gira rápido e o cru gira devagar!'),
+  W('BANANA','BA-NA-NA','🍌','banana','As bananas crescem em cachos e se curvam na direção do sol!'),
+  W('PIPOCA','PI-PO-CA','🍿','popcorn','O milho estoura porque a água dentro dele vira vapor!'),
+  W('MILHO','MI-LHO','🌽','corn','Uma espiga de milho tem centenas de grãos!'),
+  W('LEITE','LEI-TE','🥛','milk','O leite tem cálcio, que ajuda a deixar os ossos fortes!'),
+  W('QUEIJO','QUEI-JO','🧀','cheese','O queijo é feito de leite que vira uma massa firme!'),
+  W('CHOCOLATE','CHO-CO-LA-TE','🍫','chocolate','O chocolate é feito da semente do cacau!'),
+  W('SORVETE','SOR-VE-TE','🍦','ice cream','O sorvete derrete porque o calor transforma o gelo em líquido!'),
+  W('MELANCIA','ME-LAN-CI-A','🍉','watermelon','A melancia é quase toda feita de água!')]),
+ T('dino','Dinossauros','🦖','#8EEBB8',2,[
+  W('OVO','O-VO','🥚','egg','Os dinossauros nasciam de ovos, igual aos passarinhos de hoje!'),
+  W('PATA','PA-TA','🐾','paw','Alguns dinossauros andavam só com as duas patas de trás!'),
+  W('LAVA','LA-VA','🔥','lava','Lava é pedra derretida, de tão quente que está!'),
+  W('PENA','PE-NA','🪶','feather','Alguns dinossauros tinham penas, como os pássaros!'),
+  W('PEGADA','PE-GA-DA','👣','footprint','Pegadas de dinossauro viraram pedra e existem até hoje!'),
+  W('METEORO','ME-TE-O-RO','☄️','meteor','Um meteoro gigante ajudou a acabar com os dinossauros!'),
+  W('DINOSSAURO','DI-NOS-SAU-RO','🦕','dinosaur','Dinossauro quer dizer "lagarto terrível"!'),
+  W('TIRANOSSAURO','TI-RA-NOS-SAU-RO','🦖','tyrannosaurus','O T-Rex tinha braços curtinhos, mas uma mordida fortíssima!'),
+  W('OSSO','OS-SO','🦴','bone','Quem estuda ossos de dinossauros se chama paleontólogo!'),
+  W('DENTE','DEN-TE','🦷','tooth','O dente do T-Rex era maior que uma banana!'),
+  W('VULCÃO','VUL-CÃO','🌋','volcano','Na época dos dinossauros, a Terra tinha muitos vulcões!'),
+  W('LAGARTO','LA-GAR-TO','🦎','lizard','Lagartos e dinossauros são parentes bem distantes!'),
+  W('ROCHA','RO-CHA','🪨','rock','Os fósseis ficam guardados dentro das rochas por milhões de anos!')]),
+ T('robos','Robôs e máquinas','🤖','#FFD96B',2,[
+  W('ROBÔ','RO-BÔ','🤖','robot','A palavra robô vem de uma palavra tcheca que quer dizer trabalho!'),
+  W('RODA','RO-DA','🛞','wheel','A roda foi inventada há mais de 5 mil anos!'),
+  W('LUPA','LU-PA','🔍','magnifying glass','A lupa faz as coisas pequenas parecerem grandes!'),
+  W('ÍMÃ','Í-MÃ','🧲','magnet','O ímã puxa coisas de ferro sem nem encostar nelas!'),
+  W('TELA','TE-LA','🖥️','screen','A tela do computador é feita de pontinhos de luz bem pequenos!'),
+  W('TOMADA','TO-MA-DA','🔌','outlet','A energia elétrica viaja por fios até chegar na tomada da sua casa!'),
+  W('CÂMERA','CÂ-ME-RA','📷','camera','A câmera funciona como um olho que guarda a imagem!'),
+  W('PILHA','PI-LHA','🔋','battery','A pilha guarda energia para os brinquedos funcionarem!'),
+  W('MARTELO','MAR-TE-LO','🔨','hammer','Martelos existem desde a Idade da Pedra!'),
+  W('LÂMPADA','LÂM-PA-DA','💡','light bulb','Thomas Edison testou milhares de materiais até a lâmpada dele funcionar!'),
+  W('ANTENA','AN-TE-NA','📡','antenna','A antena recebe sinais invisíveis que viajam pelo ar!'),
+  W('BOTÃO','BO-TÃO','🔘','button','Um botão liga e desliga a energia das máquinas!'),
+  W('ENGRENAGEM','EN-GRE-NA-GEM','⚙️','gear','Engrenagens são rodas com dentes que fazem as máquinas girarem!'),
+  W('CAMINHÃO','CA-MI-NHÃO','🚚','truck','Os maiores caminhões do mundo são mais altos que uma casa!')]),
+ T('clima','Clima e tempo','⛅','#B5E3FF',2,[
+  W('NEVE','NE-VE','❄️','snow','Cada floco de neve tem um desenho diferente!'),
+  W('GELO','GE-LO','🧊','ice','O gelo boia porque é mais leve que a água!'),
+  W('GOTA','GO-TA','💧','drop','A chuva é feita de bilhões de gotinhas!'),
+  W('NUVEM','NU-VEM','☁️','cloud','As nuvens são feitas de gotinhas de água tão pequenas que flutuam!'),
+  W('CHUVA','CHU-VA','🌧️','rain','A água da chuva volta para o céu quando evapora!'),
+  W('VENTO','VEN-TO','🌬️','wind','O vento é o ar se movendo de um lugar para outro!'),
+  W('RAIO','RAI-O','⚡','lightning','O raio é mais quente que a superfície do Sol!'),
+  W('TROVÃO','TRO-VÃO','⛈️','thunder','O trovão é o barulhão que o raio faz!'),
+  W('TORNADO','TOR-NA-DO','🌪️','tornado','Tornados giram como um pião gigante de vento!'),
+  W('TERMÔMETRO','TER-MÔ-ME-TRO','🌡️','thermometer','O termômetro mede se está quente ou frio!'),
+  W('SOL','SOL','☀️','sun','O calor do Sol faz a água dos rios e mares subir para o céu!')]),
+ T('transporte','Transportes','🚂','#FFC4A3',2,[
+  W('MOTO','MO-TO','🏍️','motorcycle','A moto precisa de equilíbrio, igual à bicicleta!'),
+  W('TÁXI','TÁ-XI','🚕','taxi','O táxi tem uma luz em cima para mostrar que está livre!'),
+  W('NAVIO','NA-VI-O','🚢','ship','Navios enormes de ferro boiam porque têm muito ar dentro!'),
+  W('CANOA','CA-NO-A','🛶','canoe','As canoas mais antigas eram feitas de troncos de árvore!'),
+  W('PATINETE','PA-TI-NE-TE','🛴','scooter','O patinete elétrico tem um motor movido a bateria!'),
+  W('AVIÃO','A-VI-ÃO','✈️','airplane','O formato das asas faz o ar empurrar o avião para cima!'),
+  W('TREM','TREM','🚂','train','Alguns trens passam de 300 quilômetros por hora!'),
+  W('CARRO','CAR-RO','🚗','car','O primeiro carro foi inventado há mais de 130 anos!'),
+  W('ÔNIBUS','Ô-NI-BUS','🚌','bus','Um ônibus pode levar mais de 40 pessoas de uma vez!'),
+  W('BICICLETA','BI-CI-CLE-TA','🚲','bicycle','De bicicleta a gente gasta menos energia do que andando a pé!'),
+  W('HELICÓPTERO','HE-LI-CÓP-TE-RO','🚁','helicopter','O helicóptero consegue ficar parado no ar!'),
+  W('TRATOR','TRA-TOR','🚜','tractor','O trator tem rodas gigantes para andar na terra fofa!')]),
+ T('engenharia','Engenharia e construção','🏗️','#FFE08A',3,[
+  W('CASA','CA-SA','🏠','house','Casas são construídas de baixo para cima, começando pela fundação!'),
+  W('TIJOLO','TI-JO-LO','🧱','brick','Tijolos são feitos de barro cozido no forno!'),
+  W('PARAFUSO','PA-RA-FU-SO','🔩','screw','O parafuso é uma rampa enrolada em espiral!'),
+  W('CAPACETE','CA-PA-CE-TE','👷','helmet','O capacete protege a cabeça de quem trabalha nas obras!'),
+  W('PONTE','PON-TE','🌉','bridge','Algumas pontes ficam penduradas por cabos de aço!'),
+  W('GUINDASTE','GUIN-DAS-TE','🏗️','crane','O guindaste levanta coisas pesadíssimas usando cabos e roldanas!'),
+  W('RÉGUA','RÉ-GUA','📏','ruler','Engenheiros medem tudo antes de construir!'),
+  W('SERRA','SER-RA','🪚','saw','Os dentes da serra cortam a madeira um pouquinho de cada vez!'),
+  W('TORRE','TOR-RE','🗼','tower','A Torre Eiffel fica uns centímetros mais alta no verão por causa do calor!'),
+  W('ESCADA','ES-CA-DA','🪜','ladder','Cada degrau da escada te leva um pouco mais alto!'),
+  W('PRÉDIO','PRÉ-DI-O','🏢','building','O prédio mais alto do mundo tem mais de 800 metros!'),
+  W('CORDA','COR-DA','🪢','rope','A corda é feita de muitos fios trançados, por isso fica forte!'),
+  W('BALANÇA','BA-LAN-ÇA','⚖️','scale','A balança mostra quanto as coisas pesam!')]),
+ T('laboratorio','Laboratório','🧪','#B8F2E6',3,[
+  W('TUBO','TU-BO','🧪','test tube','No laboratório, os cientistas misturam coisas em tubos de ensaio!'),
+  W('FOGO','FO-GO','🔥','fire','O fogo precisa de ar para continuar aceso!'),
+  W('ÁTOMO','Á-TO-MO','⚛️','atom','Tudo no mundo é feito de pedacinhos minúsculos chamados átomos!'),
+  W('JALECO','JA-LE-CO','🥼','lab coat','O jaleco protege a roupa dos cientistas!'),
+  W('BALÃO','BA-LÃO','🎈','balloon','Esfregue um balão no cabelo e ele gruda na parede: é eletricidade estática!'),
+  W('BOLHA','BO-LHA','🫧','bubble','Bolhas de sabão ficam redondas porque a película puxa tudo por igual!'),
+  W('CRISTAL','CRIS-TAL','💎','crystal','Cristais crescem devagarinho, camada por camada!'),
+  W('ÓCULOS','Ó-CU-LOS','🥽','goggles','Óculos de proteção guardam os olhos durante os experimentos!'),
+  W('SEMENTE','SE-MEN-TE','🌱','seed','Dentro da semente tem uma plantinha esperando para crescer!'),
+  W('CIENTISTA','CI-EN-TIS-TA','🧑‍🔬','scientist','Cientistas fazem perguntas e testam para descobrir as respostas!'),
+  W('MICROSCÓPIO','MI-CROS-CÓ-PI-O','🔬','microscope','O microscópio mostra coisas pequenas demais para os olhos!')]),
+ T('insetos','Insetos e bichinhos','🐞','#D4F07A',3,[
+  W('ABELHA','A-BE-LHA','🐝','bee','As abelhas fazem mel com o néctar das flores!'),
+  W('FORMIGA','FOR-MI-GA','🐜','ant','Uma formiga carrega muitas vezes o próprio peso!'),
+  W('BORBOLETA','BOR-BO-LE-TA','🦋','butterfly','Toda borboleta já foi uma lagarta!'),
+  W('JOANINHA','JO-A-NI-NHA','🐞','ladybug','As joaninhas protegem as plantas comendo bichinhos que fazem mal a elas!'),
+  W('CARACOL','CA-RA-COL','🐌','snail','O caracol carrega a casa nas costas!'),
+  W('MINHOCA','MI-NHO-CA','🪱','worm','A minhoca deixa a terra fofinha e boa para as plantas!'),
+  W('LAGARTA','LA-GAR-TA','🐛','caterpillar','A lagarta come sem parar antes de virar borboleta!'),
+  W('ARANHA','A-RA-NHA','🕷️','spider','A aranha não é inseto: ela tem oito patas!'),
+  W('MOSQUITO','MOS-QUI-TO','🦟','mosquito','Só a fêmea do mosquito pica!'),
+  W('GRILO','GRI-LO','🦗','cricket','O grilo canta esfregando uma asa na outra!'),
+  W('BESOURO','BE-SOU-RO','🪲','beetle','Existem mais tipos de besouro do que de qualquer outro bicho!'),
+  W('BARATA','BA-RA-TA','🪳','cockroach','As baratas já existiam antes dos dinossauros!'),
+  W('MOSCA','MOS-CA','🪰','fly','A mosca sente o gosto da comida com os pés!')]),
+ T('terra','Planeta Terra','🌎','#A8E6A1',4,[
+  W('MAPA','MA-PA','🗺️','map','O mapa é um desenho do mundo visto de cima!'),
+  W('RIO','RI-O','🏞️','river','O rio Amazonas é um dos maiores rios do mundo!'),
+  W('ILHA','I-LHA','🏝️','island','Algumas ilhas nasceram de vulcões no fundo do mar!'),
+  W('AREIA','A-REI-A','🏖️','sand','A areia da praia é feita de pedrinhas e conchas quebradas!'),
+  W('PEDRA','PE-DRA','🪨','stone','Algumas pedras são tão antigas que têm bilhões de anos!'),
+  W('MONTANHA','MON-TA-NHA','⛰️','mountain','O Monte Everest é a montanha mais alta do mundo!'),
+  W('FLORESTA','FLO-RES-TA','🌳','forest','A Floresta Amazônica é a maior floresta tropical do mundo!'),
+  W('DESERTO','DE-SER-TO','🏜️','desert','Nem todo deserto é quente: a Antártida é um deserto gelado!'),
+  W('GELEIRA','GE-LEI-RA','🧊','glacier','Geleiras são rios de gelo que andam bem devagar!'),
+  W('ÁRVORE','ÁR-VO-RE','🌲','tree','As árvores soltam o oxigênio que a gente respira!'),
+  W('BÚSSOLA','BÚS-SO-LA','🧭','compass','A agulha da bússola aponta sempre para o norte!'),
+  W('VULCÃO','VUL-CÃO','🌋','volcano','Existem vulcões até no fundo do mar!')])
+];
+const DEFAULT_REWARDS=[
+ {id:'r-medalha',title:'Medalha de Cientista',type:'sticker',emoji:'🏅',cond:{type:'missions',value:3}},
+ {id:'r-trofeu',title:'Troféu de Inventor',type:'sticker',emoji:'🏆',cond:{type:'level',value:2}},
+ {id:'r-estrela',title:'Estrela Cadente',type:'sticker',emoji:'🌠',cond:{type:'page',value:1,themeId:'espaco'}},
+ {id:'r-cristal',title:'Cristal Raro',type:'sticker',emoji:'💎',cond:{type:'stickers',value:15}},
+ {id:'r-coroa',title:'Coroa de Cientista',type:'sticker',emoji:'👑',cond:{type:'level',value:3}},
+ {id:'r-dragao',title:'Dragão Lendário',type:'sticker',emoji:'🐉',cond:{type:'stickers',value:40}},
+ {id:'v-luna-sol',title:'Show da Luna: O Grande Astro',type:'video',videoId:'nJV4JFWbVg8',cond:{type:'missions',value:2}},
+ {id:'v-bita-mar',title:'Mundo Bita: Fundo do Mar',type:'video',videoId:'iY91JoMWQoM',cond:{type:'stickers',value:8}},
+ {id:'v-bita-universo',title:'Mundo Bita: Canção pro Universo',type:'video',videoId:'EumDNDsW4RA',cond:{type:'level',value:2}},
+ {id:'v-bita-pipa',title:'Mundo Bita: Minha Pipa',type:'video',videoId:'2l9nXqvhy6U',cond:{type:'missions',value:8}},
+ {id:'v-bita-lixo',title:'Mundo Bita: Nem tudo que sobra é lixo',type:'video',videoId:'rUeaT5eqCyg',cond:{type:'stickers',value:20}},
+ {id:'v-bita-cores',title:'Mundo Bita: Magia das Cores',type:'video',videoId:'EW1Is3BVp5U',cond:{type:'missions',value:15}},
+ {id:'v-bita-vacina',title:'Mundo Bita: Hora de Tomar Vacina',type:'video',videoId:'U-PQOpcCASE',cond:{type:'level',value:3}}
+];
+const LEVELS={
+ 1:{name:'Explorador',desc:'sílabas simples, palavras curtas (LUA, BOLA)'},
+ 2:{name:'Inventor',desc:'palavras maiores com sílabas simples (COMETA)'},
+ 3:{name:'Cientista',desc:'sílabas complexas (LH, NH, BR, ÃO…)'},
+ 4:{name:'Mestre Cientista',desc:'tudo, agora em letra minúscula'}
+};
+const MOODS={
+ animado:{emoji:'🤩',label:'Animado!',color:'#FFD96B',n:6,acts:['monte','completa','palavra','imagem'],distract:true,bip:'Uau, energia de foguete! Missão turbo!'},
+ curioso:{emoji:'🤔',label:'Curioso',color:'#8FC8FF',n:5,acts:['imagem','completa','monte','palavra'],distract:false,bip:'Cientista curioso! Hoje tem muitas descobertas.'},
+ brincalhao:{emoji:'😜',label:'Brincalhão',color:'#FF9EC0',n:5,acts:['palavra','monte','completa','imagem'],distract:false,bip:'Hihi! O Bip também quer bagunçar… com palavras!'},
+ cansado:{emoji:'😴',label:'Cansado',color:'#C3A8FF',n:3,acts:['imagem','palavra'],distract:false,bip:'Tudo bem! Missão tranquilinha, só 3 palavras.'}
+};
+const PROMPTS={monte:'Monte a palavra!',completa:'Que pedaço está faltando?',imagem:'Leia e toque na figura certa!',palavra:'Que palavra é essa?'};
+const PRAISE=['Isso aí!','Mandou bem!','Uau, que cientista!','Bip-bop! Acertou!','Show de bola!','Incrível!'];
+const SILLY_PRAISE=['Acertou! O Bip até dançou!','Bip-bop-bum! Que golaço!','Acertou! Meus parafusos pularam de alegria!'];
+const MISS=['Quase! Tenta de novo!','Opa! Olha com calma.','Você consegue!'];
+const SILLY_MISS=['Ops! O Bip escorregou numa casca de banana!','Bip-bop… essa não! Tenta outra!','Eita! Essa sílaba fugiu correndo!'];
+const BOXES={espaco:['🛸','a cápsula espacial','Pssshhh!'],dino:['🥚','o ovo misterioso','Craaac!'],oceano:['🐚','a concha misteriosa','Splash!'],robos:['📦','a caixa de engrenagens','Clanc!'],laboratorio:['🧪','a poção misteriosa','Puf!'],cozinha:['🎂','o bolo surpresa','Nham!'],insetos:['🌸','a flor misteriosa','Bzzz!'],clima:['☁️','a nuvem misteriosa','Trovãozinho!'],terra:['🗺️','o mapa do tesouro','Achei!'],transporte:['🧳','a mala misteriosa','Fuuum!'],engenharia:['🧰','a caixa de ferramentas','Tchanc!'],corpo:['🎁','o presente','Tcharam!'],bichos:['🎁','o presente','Tcharam!']};
+const boxOf=tid=>BOXES[tid]||['🎁','a caixa misteriosa','Tcharam!'];
+const HATS=[['🎩','uma cartola'],['🧢','um boné'],['🎓','um chapéu de formatura'],['⛑️','um capacete de resgate'],['👒','um chapéu de praia'],['🪖','um capacete de explorador']];
+const hatName=h=>h[1].replace(/^uma? /,'');
+const BIP_JOKES=['Por que o robô foi ao médico? Porque estava com vírus!','O que o zero disse para o oito? Que cinto bonito!','Por que a estrela não vai à escola? Porque ela já brilha!','Qual é o lanche preferido do robô? Micro-chips!'];
+const BIP_LINES=['Bip-bop! Eu sou movido a curiosidade!','O polvo tem três corações. Eu só tenho um, de parafusos!','Quando aprendo uma palavra nova, minhas luzes piscam de alegria!','Robôs não dormem… mas eu adoro uma soneca de energia!','Psiu! Tem portais misteriosos esperando por você!'];
+
+/* ================= ESTADO ================= */
+const LS_KEY='laboratorioDoLuca_v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+function freshState(){
+ return {contentVersion:CONTENT_VERSION,name:'Luca',level:1,levelProgress:0,stars:0,missions:0,byDay:{},words:{},stickers:{},pErr:{},pOk:{},history:[],
+  themes:clone(DEFAULT_THEMES).map(t=>Object.assign(t,{on:true})),rewards:clone(DEFAULT_REWARDS),unlocked:{},
+  settings:{english:true,limit:3,sound:true,levelUpAt:12,videos:true,rate:0.9},bip:{hats:[],wear:''},videoErr:{}};
+}
+let S, sess=null, cur=null, gateAns=0, atab='progresso', storageOK=true;
+function testStorage(){try{localStorage.setItem('__t','1');const ok=localStorage.getItem('__t')==='1';localStorage.removeItem('__t');return ok;}catch(e){return false;}}
+function load(){
+ storageOK=testStorage();
+ try{const raw=localStorage.getItem(LS_KEY);if(raw){const d=JSON.parse(raw);S=Object.assign(freshState(),d);S.contentVersion=d.contentVersion||1;S.settings=Object.assign(freshState().settings,d.settings||{});migrate();return;}}catch(e){}
+ S=freshState();
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));return true;}catch(e){storageOK=false;return false;}}
+function migrate(){
+ if((S.contentVersion||1)>=CONTENT_VERSION)return;
+ const defIds=new Set(DEFAULT_THEMES.map(t=>t.id)), defWords=new Set(DEFAULT_THEMES.flatMap(t=>t.words.map(w=>U(w.w))));
+ const old=S.themes||[], out=[];
+ DEFAULT_THEMES.forEach(dt=>{
+  const prev=old.find(t=>t.id===dt.id), nt=Object.assign(clone(dt),{on:prev?prev.on!==false:true});
+  if(prev)(prev.words||[]).forEach(w=>{if(!defWords.has(U(w.w))&&!nt.words.some(x=>U(x.w)===U(w.w)))nt.words.push(w);});
+  out.push(nt);
+ });
+ old.filter(t=>!defIds.has(t.id)).forEach(t=>{if(!t.lv)t.lv=1;out.push(t);});
+ S.themes=out;
+ DEFAULT_REWARDS.forEach(r=>{if(!S.rewards.some(x=>x.id===r.id))S.rewards.push(clone(r));});
+ S.contentVersion=CONTENT_VERSION; save();
+}
+
+/* ================= UTILIDADES ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rand(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const U=s=>String(s||'').toLocaleUpperCase('pt-BR');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const N=()=>{const n=String(S.name||'Luca').trim()||'Luca';return n.charAt(0).toLocaleUpperCase('pt-BR')+n.slice(1).toLocaleLowerCase('pt-BR')};
+const disp=s=>S.level>=4?String(s).toLocaleLowerCase('pt-BR'):U(s);
+const rate=()=>Number(S.settings.rate)||0.9;
+const themeById=id=>S.themes.find(t=>t.id===id);
+const isOpen=t=>S.level>=(t.lv||1);
+const wkey=(t,w)=>t.id+'|'+U(w.w);
+function wst(t,w){const k=wkey(t,w);return S.words[k]||(S.words[k]={seen:0,ok:0,first:0,err:0})}
+const allWords=()=>S.themes.filter(t=>t.on&&isOpen(t)).flatMap(t=>t.words);
+function toast(text){const o=$('.toast');if(o)o.remove();const t=document.createElement('div');t.className='toast';t.textContent=text;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+
+/* ================= SÍLABAS (método fônico) ================= */
+const VOW='AEIOUÁÉÍÓÚÂÊÔÃÕÀ';
+const RX_SIMPLE=new RegExp('^[BCDFGHJKLMNPQRSTVWXYZÇ]?['+VOW+']$');
+const RX_VOW=new RegExp('['+VOW+']','g');
+const RX_ENDCONS=new RegExp('[^'+VOW+']$');
+function sylTags(syl){
+ const s=U(syl); if(RX_SIMPLE.test(s))return [];
+ const t=[];
+ if(s.includes('LH'))t.push('LH'); if(s.includes('NH'))t.push('NH'); if(s.includes('CH'))t.push('CH');
+ const qg=/^(QU|GU)/.test(s); if(qg)t.push('QU / GU');
+ if(/^[BCDFGKPTV][LR]/.test(s))t.push('Encontros (BR, PL…)');
+ if(RX_ENDCONS.test(s))t.push('Final com consoante (MAR, SOL)');
+ if(/ÃO|ÃE|ÕE/.test(s))t.push('ÃO / ÕE');
+ else{const core=qg?s.slice(2):s;if((core.match(RX_VOW)||[]).length>=2)t.push('Ditongos (EI, AU…)');}
+ if(!t.length)t.push('Outras sílabas');
+ return t;
+}
+function info(w){
+ const syls=String(w.s||'').split('-').map(x=>U(x.trim())).filter(Boolean);
+ const tags=new Set();syls.forEach(x=>sylTags(x).forEach(g=>tags.add(g)));
+ const Wd=U(w.w);if(Wd.includes('RR')||Wd.includes('SS'))tags.add('RR / SS');
+ return {syls,tags:[...tags],level:tags.size?3:(syls.length<=2?1:2)};
+}
+const wordTags=w=>{const t=info(w).tags;return t.length?t:['Sílabas simples']};
+
+/* ================= VOZ ================= */
+const RX_EMO=/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
+function speak(text,lang,r,queue){
+ return new Promise(res=>{
+  const clean=String(text||'').replace(RX_EMO,'').trim();
+  if(!clean){res();return;}
+  const est=Math.max(900,clean.length*75/(r||1));
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(tm);res();};
+  const tm=setTimeout(fin,est*1.8+1500);
+  try{
+   const ss=window.speechSynthesis;if(!ss){clearTimeout(tm);setTimeout(fin,est);return;}
+   if(!queue)ss.cancel();
+   const L=lang||'pt-BR';const u=new SpeechSynthesisUtterance(clean.toLocaleLowerCase(L));
+   u.lang=L;u.rate=r||rate();u.pitch=1.1;
+   const vs=ss.getVoices(),want=L.toLowerCase();
+   const v=vs.find(x=>x.lang.toLowerCase().replace('_','-')===want)||vs.find(x=>x.lang.toLowerCase().startsWith(want.slice(0,2)));
+   if(v)u.voice=v;u.onend=fin;u.onerror=fin;ss.speak(u);
+  }catch(e){clearTimeout(tm);setTimeout(fin,est);}
+ });
+}
+function hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+
+/* ================= SONS ================= */
+let actx=null;
+function ac(){if(!S.settings.sound)return null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+function osc(f,t,d,type,vol,to){
+ const c=ac();if(!c)return;
+ const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;
+ o.type=type||'sine';o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);
+ g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(vol||.2,s+.015);g.gain.exponentialRampToValueAtTime(0.0001,s+d);
+ o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d+.05);
+}
+function noise(t,d,vol,f1,f2){
+ const c=ac();if(!c)return;
+ const len=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,len,c.sampleRate),ch=b.getChannelData(0);
+ for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+ const src=c.createBufferSource();src.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.Q.value=1.2;
+ const s=c.currentTime+t;fl.frequency.setValueAtTime(f1,s);fl.frequency.exponentialRampToValueAtTime(f2||f1,s+d);
+ const g=c.createGain();g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+d*.3);g.gain.exponentialRampToValueAtTime(0.0001,s+d);
+ src.connect(fl);fl.connect(g);g.connect(c.destination);src.start(s);src.stop(s+d+.05);
+}
+const NOTES=[523,587,659,698,784,880,988,1047];
+const sfx={
+ tap:()=>osc(880,0,.05,'square',.06),
+ pop:i=>osc(NOTES[i%NOTES.length],0,.14,'triangle',.25),
+ ok:()=>[523,659,784,1047].forEach((f,i)=>osc(f,i*.08,.18,'triangle',.22)),
+ bad:()=>osc(320,0,.38,'sawtooth',.1,110),
+ whoosh:()=>{noise(0,.75,.35,300,4500);osc(200,0,.7,'sine',.12,900);},
+ drum:()=>{for(let i=0;i<14;i++)noise(i*.085,.07,.28+i*.01,900,900);osc(1568,1.25,.5,'triangle',.18);noise(1.25,.6,.25,6000,3000);},
+ sparkle:()=>[1319,1568,2093,2637,3136].forEach((f,i)=>osc(f,i*.06,.25,'sine',.13)),
+ fanfare:()=>[[523,0,.14],[523,.15,.14],[523,.3,.14],[659,.45,.22],[784,.7,.22],[659,.95,.14],[784,1.1,.18],[1047,1.3,.6]].forEach(([f,t,d])=>osc(f,t,d,'triangle',.22)),
+ bip:()=>{for(let i=0;i<4;i++)osc(500+rand(1000),i*.07,.06,'square',.05);},
+ dance:()=>[523,659,784,659,880,784,659,1047,880,1047].forEach((f,i)=>osc(f,i*.16,.15,'square',.07)),
+ knock:n=>{osc(300+n*180,0,.14,'square',.1);noise(0,.1,.25,700,700);},
+ unlock:()=>{osc(988,0,.12,'sine',.22);osc(1319,.12,.3,'sine',.22);},
+ lock:()=>{osc(220,0,.12,'square',.08);osc(165,.12,.2,'square',.08);},
+ star:()=>osc(1200,0,.18,'sine',.12,2400)
+};
+document.addEventListener('click',e=>{const b=e.target.closest('.btn,.chip,.tab,.link,.back,.page,.sticker,.icon-btn');if(b&&!b.classList.contains('nosfx'))sfx.tap();},true);
+
+/* ================= EFEITOS ================= */
+function confetti(n){
+ const box=document.createElement('div');box.className='confetti';
+ for(let i=0;i<n;i++){const s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.background=COLORS[i%COLORS.length];
+  s.style.animationDelay=(Math.random()*.4)+'s';s.style.animationDuration=(1.3+Math.random())+'s';box.appendChild(s);}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),2800);
+}
+function flyStars(n){
+ const to=$('#starChip'),from=$('.act .pic')||$('.act');if(!to||!from||!document.body.animate)return;
+ const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+ for(let i=0;i<n;i++){
+  const s=document.createElement('div');s.className='flystar';s.textContent='⭐';
+  s.style.left=(a.left+a.width/2-18)+'px';s.style.top=(a.top+a.height/2-18)+'px';document.body.appendChild(s);
+  const dx=b.left-a.left-a.width/2+20,dy=b.top-a.top-a.height/2+10;
+  s.animate([{transform:'translate(0,0) scale(1.4)',opacity:1},{transform:`translate(${dx*.4}px,${dy*.4-80}px) scale(1.2)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:.9}],{duration:800+i*180,easing:'ease-in'}).onfinish=()=>{s.remove();sfx.star();const c=$('#starChip');if(c){c.textContent='⭐ '+S.stars;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}};
+ }
+}
+function bipReact(kind){const b=$('#bipMini');if(!b)return;b.classList.remove('jump','nope');void b.offsetWidth;b.classList.add(kind);}
+function clearWarp(){const w=$('.warp');if(w){w.classList.add('out');setTimeout(()=>w.remove(),380);}}
+
+/* ================= FIGURINHAS E PRÊMIOS ================= */
+const ownedIn=t=>t.words.filter(w=>S.stickers[wkey(t,w)]).length;
+const visibleRewards=()=>S.rewards.filter(r=>r.type!=='video'||S.settings.videos);
+const specialOwned=()=>S.rewards.filter(r=>r.type==='sticker'&&S.unlocked[r.id]).length;
+const stickerCount=()=>S.themes.reduce((a,t)=>a+ownedIn(t),0)+specialOwned();
+function condProgress(r){
+ const c=r.cond||{};let cv=0,goal=Math.max(1,Number(c.value)||1);
+ if(c.type==='missions')cv=S.missions;
+ else if(c.type==='level')cv=S.level;
+ else if(c.type==='stickers')cv=stickerCount();
+ else if(c.type==='page'){const t=themeById(c.themeId);if(!t||!t.words.length)return {cur:0,goal:1,done:false};goal=t.words.length;cv=ownedIn(t);}
+ return {cur:Math.min(cv,goal),goal,done:cv>=goal};
+}
+function condText(r){
+ const c=r.cond||{};
+ if(c.type==='missions')return `Complete ${c.value} ${c.value>1?'missões':'missão'}`;
+ if(c.type==='level')return `Chegue ao nível ${c.value}`;
+ if(c.type==='stickers')return `Junte ${c.value} figurinhas`;
+ if(c.type==='page'){const t=themeById(c.themeId);return `Complete a página ${t?t.name:'do álbum'}`;}
+ return '';
+}
+function checkRewards(){
+ const out=[];S.rewards.forEach(r=>{if(!S.unlocked[r.id]&&condProgress(r).done){S.unlocked[r.id]=Date.now();out.push(r);}});
+ if(out.length)save();return out.filter(r=>r.type!=='video'||S.settings.videos);
+}
+
+/* ================= TELAS DA CRIANÇA ================= */
+function render(html,keepScroll){const y=window.scrollY;const a=document.getElementById('app');a.style.animation='none';void a.offsetWidth;a.style.animation='';a.innerHTML=html;window.scrollTo(0,keepScroll?y:0);}
+const bipFace=(face)=>`${S.bip&&S.bip.wear?`<span class="hat">${S.bip.wear}</span>`:''}${face||'🤖'}`;
+const bipCls=()=>S.bip&&S.bip.wear?' hashat':'';
+const topbar=()=>`<div class="topbar"><button class="chip" onclick="G.home()" aria-label="Início">🏠</button><span class="chip" id="starChip">⭐ ${S.stars}</span><span class="chip">🧪 Nível ${S.level}</span><span class="chip">🃏 ${stickerCount()}</span></div>`;
+
+function home(){
+ hush();sess=null;cur=null;clearWarp();
+ const letters=[...U(S.name||'Luca')].map((c,i)=>`<span style="--d:${(i*0.09).toFixed(2)}s;color:${COLORS[i%COLORS.length]}">${esc(c)}</span>`).join('');
+ const done=S.byDay[today()]||0,lim=Number(S.settings.limit)||0,tired=lim>0&&done>=lim;
+ const lv=LEVELS[S.level],pct=S.level>=4?100:Math.min(100,Math.round(100*S.levelProgress/S.settings.levelUpAt));
+ const locked=S.themes.filter(t=>t.on&&!isOpen(t));
+ const nextLv=locked.length?Math.min(...locked.map(t=>t.lv||1)):0;
+ const nLocked=locked.filter(t=>(t.lv||1)===nextLv).length;
+ const greet=pick([`Oi, ${N()}! Eu sou o Bip, seu robô ajudante. Vamos descobrir palavras?`,`E aí, cientista ${N()}! Pronto para uma missão?`,`Bip-bop! ${N()} chegou! O laboratório está prontinho!`]);
+ render(`
+ <div class="home-top"><span class="chip" id="starChip">⭐ ${S.stars}</span><span class="chip">🃏 ${stickerCount()}</span><button class="chip parents" onclick="G.gate()">🔒 Pais</button></div>
+ <div class="title-kicker">Laboratório do</div>
+ <h1 class="title" aria-label="${esc(N())}">${letters}</h1>
+ <div class="bip-wrap"><button class="bip ${tired?'sleep':''}${bipCls()}" id="bigBip" onclick="G.bipTalk()" aria-label="Bip">${bipFace(tired?'😴':'🤖')}</button><div class="bubble" id="bigBubble">${tired?`O Bip está recarregando as baterias! Volte amanhã para novas missões, ${esc(N())}. Enquanto isso, que tal olhar seu álbum?`:esc(greet)}</div></div>
+ <div class="card levelcard">🧪 Nível ${S.level}: ${lv.name}<div class="bar"><i style="width:${pct}%"></i></div>${nLocked?`<small>🌀 ${nLocked} ${nLocked>1?'portais misteriosos abrem':'portal misterioso abre'} no nível ${nextLv}!</small>`:''}</div>
+ <div class="menu">
+  <button class="btn big go" ${tired?'disabled':''} onclick="G.mood()">🚀 Começar missão</button>
+  <div class="menu row2" style="margin-top:0"><button class="btn big album" onclick="G.album()">📒 Álbum</button><button class="btn big chest" onclick="G.rewards()">🎁 Prêmios</button></div>
+ </div>`);
+}
+function bipTalk(){const b=$('#bigBip'),bb=$('#bigBubble');if(!b)return;const line=pick(BIP_LINES);b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');sfx.bip();if(bb)bb.textContent=line;speak(line);}
+
+function moodScreen(){
+ render(`${topbar()}
+ <div class="bip-wrap"><div class="bip${bipCls()}">${bipFace()}</div><div class="bubble">Como você está agora, ${esc(N())}? Toque em um!</div></div>
+ <div class="moods">${Object.entries(MOODS).map(([k,m])=>`<button class="mood" style="--c:${m.color}" onclick="G.pickMood('${k}')"><span class="em">${m.emoji}</span><span>${m.label}</span></button>`).join('')}</div>`);
+ sfx.bip();speak(`Como você está agora, ${N()}?`);
+}
+function pickMood(k){sess={mood:k,heard:{}};themesScreen();}
+
+function eligible(t){const lvl=Math.min(S.level,3);return t.words.filter(w=>info(w).level<=lvl);}
+function themesScreen(){
+ const m=MOODS[sess.mood];
+ const ok=S.themes.filter(t=>t.on&&isOpen(t)&&eligible(t).length>=3);
+ const locked=S.themes.filter(t=>t.on&&!isOpen(t)).sort((a,b)=>(a.lv||1)-(b.lv||1));
+ const ch=shuffle(ok).slice(0,3);
+ render(`${topbar()}
+ <div class="bip-wrap"><div class="bip${bipCls()}">${bipFace()}</div><div class="bubble">${esc(m.bip)} Para onde vamos?</div></div>
+ ${ch.length?`<div class="portals">${ch.map(t=>`<button class="portal" style="--c:${t.color}" onclick="G.pickTheme('${t.id}')"><span class="em">${t.emoji}</span><span>${esc(t.name)}</span></button>`).join('')}</div>
+ ${ok.length>3?`<button class="link" onclick="G.rethemes()">🔄 Outros portais (${ok.length} abertos)</button>`:''}`
+ :`<div class="card">Ainda não tem portais abertos para o seu nível. Peça para um adulto ativar temas no painel! 🔒</div>`}
+ ${locked.length?`<div class="sec-title">🌀 Portais misteriosos</div><div class="portals">${locked.slice(0,4).map(t=>`<button class="portal locked" id="lp-${t.id}" onclick="G.lockedPortal('${t.id}')"><span class="pad">🔒</span><span class="em">${t.emoji}</span><span>???</span><small>Abre no nível ${t.lv||1}</small></button>`).join('')}</div>`:''}`);
+ sfx.bip();speak(m.bip+' Para onde vamos?');
+}
+function lockedPortal(id){
+ const t=themeById(id),el=$('#lp-'+id);if(!t)return;sfx.lock();
+ if(el){el.classList.remove('wiggle');void el.offsetWidth;el.classList.add('wiggle');}
+ speak(`Esse portal misterioso abre no nível ${t.lv||1}! Continue lendo para descobrir o que tem lá dentro.`);
+}
+
+function pickWords(t,n){
+ const lvl=Math.min(S.level,3);
+ const sc=eligible(t).map(w=>{const i=info(w),st=S.words[wkey(t,w)]||{seen:0,first:0,err:0};let s=Math.random()*1.2;
+  if(i.level===lvl)s+=1;if(st.err>st.first)s+=1.5;if(!st.seen)s+=.8;if(st.first>=4)s-=.8;
+  wordTags(w).forEach(g=>{if((S.pErr[g]||0)>(S.pOk[g]||0))s+=.6});return {w,s};});
+ return shuffle(sc.sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.w));
+}
+function pickTheme(id){
+ const t=themeById(id);if(!t)return home();
+ hush();sfx.whoosh();
+ const w=document.createElement('div');w.className='warp';w.style.setProperty('--c',t.color);document.body.appendChild(w);
+ Object.assign(sess,{tid:id,list:pickWords(t,MOODS[sess.mood].n),i:0,first:0,stars:0,newStickers:[],shinies:[],levelUp:false,token:0});
+ setTimeout(renderStep,650);
+}
+function header(){
+ const t=themeById(sess.tid);
+ return `${topbar()}<div class="mission-head"><span class="chip">${t.emoji} ${esc(t.name)}</span><div class="dots">${sess.list.map((_,k)=>`<i class="${k<sess.i?'done':k===sess.i?'now':''}"></i>`).join('')}</div></div>`;
+}
+function renderStep(){
+ clearWarp();
+ if(!sess)return home();
+ if(sess.i>=sess.list.length)return endMission();
+ const w=sess.list[sess.i],m=MOODS[sess.mood];
+ let act=m.acts[sess.i%m.acts.length];
+ if((act==='monte'||act==='completa')&&info(w).syls.length<2)act='palavra';
+ cur={w,act,errors:0,helped:false,done:false};sess.locked=false;
+ ({monte:actMonte,completa:actCompleta,imagem:actImagem,palavra:actPalavra})[act]();
+}
+function shell(inner){
+ return `${header()}<div class="act card">
+ <div class="bipline"><span class="bip mini${bipCls()}" id="bipMini">${bipFace()}</span><span class="bubble small" id="react">${esc(PROMPTS[cur.act])}</span></div>
+ ${inner}<button class="help" onclick="G.help()">🔊 Ajuda do Bip</button></div>`;
+}
+function intro(sayWord){
+ const first=!sess.heard[cur.act];sess.heard[cur.act]=1;
+ if(first){sfx.bip();speak(PROMPTS[cur.act]);if(sayWord)speak(cur.w.w,'pt-BR',rate(),true);}
+ else if(sayWord)speak(cur.w.w);
+}
+
+function pickDistractSyl(exclude){
+ const lvl=Math.min(S.level,3);
+ const pool=allWords().filter(x=>info(x).level<=lvl).flatMap(x=>info(x).syls).filter(s=>!exclude.includes(s));
+ if(!pool.length)return null;
+ const firsts=exclude.map(s=>s[0]),same=pool.filter(s=>firsts.includes(s[0]));
+ return pick(same.length&&Math.random()<.7?same:pool);
+}
+function distractWords(w,n){
+ const t=themeById(sess.tid),lvl=Math.min(S.level,3),okL=x=>info(x).level<=lvl;
+ const cands=[...shuffle(t.words.filter(okL)),...shuffle(allWords().filter(okL)),...shuffle(t.words),...shuffle(allWords())];
+ const out=[],E=new Set([w.e]),Wd=new Set([U(w.w)]);
+ for(const x of cands){if(out.length>=n)break;if(E.has(x.e)||Wd.has(U(x.w)))continue;out.push(x);E.add(x.e);Wd.add(U(x.w));}
+ return out;
+}
+
+function actMonte(){
+ const w=cur.w,inf=info(w),base=inf.syls.slice();let tiles=base.slice();
+ if(MOODS[sess.mood].distract||S.level>=2){const d=pickDistractSyl(base);if(d)tiles.push(d);}
+ let sh=shuffle(tiles);for(let k=0;k<5&&sh.slice(0,base.length).join('|')===base.join('|');k++)sh=shuffle(tiles);
+ cur.tiles=sh;cur.filled=0;
+ render(shell(`<button class="pic" onclick="G.say()" aria-label="Ouvir">${w.e}</button>
+  <div class="slots">${inf.syls.map((_,k)=>`<div class="slot" id="slot${k}"></div>`).join('')}</div>
+  <div class="tiles">${sh.map((s,k)=>`<button class="tile reading" id="tile${k}" onclick="G.tapTile(${k})">${esc(disp(s))}</button>`).join('')}</div>`));
+ intro(true);
+}
+function tapTile(k){
+ if(!cur||cur.done)return;const inf=info(cur.w),s=cur.tiles[k],el=$('#tile'+k);if(!el||el.disabled)return;
+ speak(s,'pt-BR',0.8);
+ if(s===inf.syls[cur.filled]){
+  sfx.pop(cur.filled);el.disabled=true;el.classList.add('used');el.classList.remove('hint');
+  const slot=$('#slot'+cur.filled);slot.textContent=disp(s);slot.classList.add('filled');cur.filled++;
+  if(cur.filled===inf.syls.length)setTimeout(success,450);
+ }else{
+  miss(inf.syls[cur.filled]);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+  if(cur.errors>=2){const want=inf.syls[cur.filled];for(let j=0;j<cur.tiles.length;j++){const t=$('#tile'+j);if(t&&!t.disabled&&cur.tiles[j]===want){t.classList.add('hint');break;}}}
+ }
+}
+function actCompleta(){
+ const w=cur.w,inf=info(w),idxs=inf.syls.map((_,i)=>i),cx=idxs.filter(i=>sylTags(inf.syls[i]).length);
+ const idx=cx.length&&Math.random()<.7?pick(cx):pick(idxs);cur.idx=idx;
+ const opts=[inf.syls[idx]];for(let g=0;g<30&&opts.length<3;g++){const d=pickDistractSyl(inf.syls.concat(opts));if(d&&!opts.includes(d))opts.push(d);}
+ cur.opts=shuffle(opts);
+ render(shell(`<button class="pic" onclick="G.say()" aria-label="Ouvir">${w.e}</button>
+  <div class="word reading">${inf.syls.map((s,i)=>i===idx?`<span class="gap" id="gap">?</span>`:`<span class="syl">${esc(disp(s))}</span>`).join('')}</div>
+  <div class="tiles">${cur.opts.map((s,k)=>`<button class="tile reading" id="opt${k}" onclick="G.pickSyl(${k})">${esc(disp(s))}</button>`).join('')}</div>`));
+ intro(true);
+}
+function pickSyl(k){
+ if(!cur||cur.done)return;const el=$('#opt'+k);if(!el||el.disabled)return;
+ const s=cur.opts[k],want=info(cur.w).syls[cur.idx];speak(s,'pt-BR',0.8);
+ if(s===want){sfx.pop(3);el.classList.add('used');const g=$('#gap');if(g){g.textContent=disp(s);g.classList.add('filled');}setTimeout(success,450);}
+ else{el.classList.add('wrong','shake');el.disabled=true;miss(want);}
+}
+function actImagem(){
+ const w=cur.w;cur.opts=shuffle([w,...distractWords(w,2)]);
+ render(shell(`<div class="word reading">${esc(disp(w.w))}</div>
+  <div class="choices">${cur.opts.map((o,k)=>`<button class="choice pic-choice" id="opt${k}" onclick="G.choose(${k})">${o.e}</button>`).join('')}</div>`));
+ intro(false);
+}
+function actPalavra(){
+ const w=cur.w;cur.opts=shuffle([w,...distractWords(w,2)]);
+ render(shell(`<button class="pic" onclick="G.say()" aria-label="Ouvir">${w.e}</button>
+  <div class="choices">${cur.opts.map((o,k)=>`<button class="choice word-choice reading" id="opt${k}" onclick="G.choose(${k})">${esc(disp(o.w))}</button>`).join('')}</div>`));
+ intro(false);
+}
+function choose(k){
+ if(!cur||cur.done)return;const el=$('#opt'+k);if(!el||el.disabled)return;
+ if(cur.opts[k]===cur.w){el.classList.add('right','pop');success();}
+ else{el.classList.add('wrong','shake');el.disabled=true;miss(null);}
+}
+function miss(expSyl){
+ sfx.bad();bipReact('nope');
+ if(cur.errors===0){
+  const st=wst(themeById(sess.tid),cur.w);st.err++;
+  const tags=expSyl?(sylTags(expSyl).length?sylTags(expSyl):['Sílabas simples']):wordTags(cur.w);
+  tags.forEach(x=>S.pErr[x]=(S.pErr[x]||0)+1);save();
+ }
+ cur.errors++;
+ const line=pick(sess.mood==='brincalhao'?SILLY_MISS:MISS);
+ const r=$('#react');if(r){r.textContent=line;r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop');}
+ if(cur.errors===1||sess.mood==='brincalhao')speak(line);
+}
+function help(){
+ if(!cur)return;cur.helped=true;sfx.bip();
+ speak(info(cur.w).syls.join(', '),'pt-BR',0.6);
+ const r=$('#react');if(r)r.textContent='Escuta devagarinho…';
+}
+
+function success(){
+ if(!cur||cur.done)return;cur.done=true;
+ const t=themeById(sess.tid),w=cur.w,inf=info(w),first=cur.errors===0&&!cur.helped,st=wst(t,w);
+ st.seen++;st.ok++;let gain=1;
+ if(first){
+  st.first++;sess.first++;gain=2;wordTags(w).forEach(g=>S.pOk[g]=(S.pOk[g]||0)+1);
+  if(S.level<4&&inf.level>=S.level){S.levelProgress++;if(S.levelProgress>=S.settings.levelUpAt){S.level++;S.levelProgress=0;sess.levelUp=true;}}
+ }
+ S.stars+=gain;sess.stars+=gain;
+ const k=wkey(t,w);
+ if(!S.stickers[k]){S.stickers[k]={shiny:false,at:Date.now()};sess.newStickers.push(w);}
+ else if(!S.stickers[k].shiny&&st.first>=3){S.stickers[k].shiny=true;sess.shinies.push(w);}
+ save();sfx.ok();bipReact('jump');confetti(first?40:20);flyStars(gain);
+ const r=$('#react');if(r)r.textContent=pick(sess.mood==='brincalhao'?SILLY_PRAISE:PRAISE);
+ setTimeout(discovery,1100);
+}
+function discovery(){
+ if(!sess||!cur)return;
+ const w=cur.w,inf=info(w),last=sess.i+1>=sess.list.length;
+ const isNew=sess.newStickers.includes(w);cur.box=planSurprise();cur.opened=false;
+ const badge=isNew&&!['sticker','gold'].includes(cur.box)?`<div class="new-badge">🃏 Figurinha nova no álbum!</div>`:'';
+ sess.locked=true;const token=++sess.token;
+ render(`${header()}<div class="act card">
+  <div class="praise pop">${esc(pick(sess.mood==='brincalhao'?SILLY_PRAISE:PRAISE))}</div>${badge}
+  <button class="pic big" onclick="G.say()" aria-label="Ouvir">${w.e}</button>
+  <div class="word reading karaoke">${inf.syls.map((s,i)=>`<span class="syl" style="--i:${i}">${esc(disp(s))}</span>`).join('<span class="dash">-</span>')}</div>
+  ${w.c?`<div class="fact"><div><b>Você sabia?</b> ${esc(w.c)}</div><button class="spk" id="factBtn" disabled onclick="G.sayFact()" aria-label="Ouvir de novo">🔊</button></div>`:''}
+  <button class="btn big go locked" id="nextBtn" onclick="G.next()"><span class="fill" id="nextFill"></span><span class="lbl" id="nextLbl">🔊 Escute o Bip até o fim…</span></button></div>`);
+ const r=rate(),fact=w.c?'Você sabia? '+w.c:'';
+ const p1=speak(w.w,'pt-BR',r),p2=fact?speak(fact,'pt-BR',r,true):p1;
+ const est=(w.w.length+fact.length)*75/r+700,minMs=est*0.6;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('#nextFill');if(f){f.style.transitionDuration=Math.round(est)+'ms';f.style.width='100%';}}));
+ Promise.all([p2,wait(minMs)]).then(()=>{if(sess&&sess.token===token&&sess.locked)unlockNext(last);});
+}
+function unlockNext(last){
+ sess.locked=false;const b=$('#nextBtn'),l=$('#nextLbl'),f=$('#nextFill'),fb=$('#factBtn');
+ if(fb)fb.disabled=false;if(f)f.remove();
+ if(b){b.classList.remove('locked');b.classList.add('pop');}
+ const bx=boxOf(sess.tid);
+ if(l)l.textContent=cur.box?`${bx[0]} Abrir ${bx[1]}`:(last?'Terminar missão 🏁':'Próxima ➜');
+ sfx.unlock();
+}
+function next(){
+ if(!sess||sess.locked)return;
+ if(cur&&cur.box&&!cur.opened)return openBox();
+ sess.i++;renderStep();
+}
+function weighted(opts){const tot=opts.reduce((a,o)=>a+o[1],0);let x=Math.random()*tot;for(const o of opts){x-=o[1];if(x<=0)return o[0];}return opts[0][0];}
+function planSurprise(){
+ const isNew=sess.newStickers.includes(cur.w),shiny=sess.shinies.includes(cur.w);
+ sess.sinceBox=(sess.sinceBox||0)+1;
+ const box=shiny||sess.sinceBox>=4||(sess.sinceBox>=2&&Math.random()<.45);
+ if(!box)return null;
+ sess.sinceBox=0;if(shiny)return 'shiny';
+ const opts=[];
+ if(isNew)opts.push(['sticker',36],['gold',9]);
+ opts.push(['stars',22],['dance',12]);
+ if(HATS.some(h=>!S.bip.hats.includes(h[0])))opts.push(['hat',14]);
+ if(S.themes.some(t=>t.on&&!isOpen(t)&&t.words.length))opts.push(['peek',14]);
+ let c,tries=0;do{c=weighted(opts);}while(c===sess.lastBox&&tries++<4);
+ sess.lastBox=c;return c;
+}
+function openBox(){
+ cur.opened=true;cur.taps=0;const b=boxOf(sess.tid);hush();
+ openModal(`<div class="box-stage"><button class="mbox nosfx" id="mbox" onclick="G.tapBox()" aria-label="Abrir">${b[0]}</button><p class="sub" id="boxHint">Toque 3 vezes para abrir!</p></div>`,'boxm');
+ sfx.bip();speak('Toque três vezes para abrir!');
+}
+function tapBox(){
+ const el=$('#mbox');if(!el||cur.taps>=3)return;cur.taps++;sfx.knock(cur.taps);
+ el.style.transform=`scale(${1+cur.taps*.14})`;el.classList.remove('jolt');void el.offsetWidth;el.classList.add('jolt');
+ const h=$('#boxHint');if(h)h.textContent=['','Mais duas!','Só mais uma!','Abrindo…'][cur.taps];
+ if(cur.taps===3){setTimeout(()=>{el.classList.remove('jolt');el.classList.add('rumble');},250);sfx.drum();setTimeout(revealBox,1400);}
+}
+function revealBox(){
+ const m=$('#modal .modal');if(!m||!sess)return;
+ const w=cur.w,t=themeById(sess.tid),k=wkey(t,w),b=boxOf(sess.tid);
+ let body='',title='',say='',extra=()=>{};
+ const card=cls=>`<div class="reveal"><div class="rays"></div><div class="sticker bigs ${cls}"><span class="em">${w.e}</span><span class="reading">${esc(disp(w.w))}</span></div></div>`;
+ switch(cur.box){
+  case 'gold': S.stickers[k]=Object.assign(S.stickers[k]||{},{gold:true});
+   body=card('gold');title='Figurinha DOURADA! Superrara!';say=`Uau! Uma figurinha dourada de ${w.w}! Ela é super rara!`;extra=()=>{sfx.fanfare();confetti(120);};break;
+  case 'shiny': body=card('shiny');title='Sua figurinha ficou brilhante!';say=`${w.w} ficou brilhante!`;break;
+  case 'stars': S.stars+=3;body=`<div class="reveal"><div class="rays"></div><div class="bigem">⭐⭐⭐</div></div>`;title='Chuva de estrelas! +3';say='Chuva de estrelas! Você ganhou mais três!';
+   extra=()=>{[0,250,500].forEach(d=>setTimeout(()=>sfx.star(),d));};break;
+  case 'hat':{const h=HATS.find(x=>!S.bip.hats.includes(x[0]));S.bip.hats.push(h[0]);S.bip.wear=h[0];
+   body=`<div class="reveal"><div class="rays"></div><div class="bigem"><span class="hat">${h[0]}</span>🤖</div></div>`;title=`${h[1].charAt(0).toUpperCase()+h[1].slice(1)} para o Bip!`;say=`Olha só! Ganhei ${h[1]}! Obrigado, ${N()}!`;break;}
+  case 'dance':{S.stars+=1;const joke=pick(BIP_JOKES);
+   body=`<div class="reveal"><div class="rays"></div><div class="notes"><span style="left:20%">🎵</span><span style="left:70%;animation-delay:.5s">🎶</span><span style="left:45%;animation-delay:1s">🎵</span></div><div class="bigem"><span class="bip dance" style="font-size:1em">${bipFace()}</span></div></div><p class="sub">${esc(joke)}</p>`;
+   title='O Bip inventou uma dança! +1 ⭐';say='Olha minha dança nova! '+joke;extra=()=>sfx.dance();break;}
+  case 'peek':{const lk=shuffle(S.themes.filter(x=>x.on&&!isOpen(x)&&x.words.length))[0],pw=pick(lk.words);
+   body=`<div class="reveal peek"><div class="rays"></div><div class="bigem"><span class="em">${pw.e}</span></div></div><p class="sub">Isso estava escondido num portal misterioso que abre no nível ${lk.lv||1}…</p>`;
+   title='Espiada secreta!';say=`Psiu! Espiei um portal misterioso. Ele abre no nível ${lk.lv||1}. Quem será que mora lá?`;break;}
+  default: body=card(S.stickers[k]&&S.stickers[k].shiny?'shiny':'');title='Nova figurinha!';say=`Nova figurinha: ${w.w}!`;
+ }
+ save();
+ m.innerHTML=`<div class="praise">${esc(b[2])}</div>${body}<h3 class="h">${esc(title)}</h3><button class="btn big go" onclick="G.boxDone()">Continuar ➜</button>`;
+ sfx.sparkle();confetti(60);extra();speak(say);
+ const c=$('#starChip');if(c)c.textContent='⭐ '+S.stars;
+}
+function boxDone(){closeModal();if(!sess)return home();sess.i++;renderStep();}
+
+function endMission(){
+ const t=themeById(sess.tid),n=sess.list.length;
+ S.missions++;S.byDay[today()]=(S.byDay[today()]||0)+1;
+ S.history.unshift({d:Date.now(),mood:sess.mood,theme:t.name,first:sess.first,total:n});S.history=S.history.slice(0,60);
+ save();const unlocked=checkRewards();
+ const newPortals=sess.levelUp?S.themes.filter(x=>x.on&&(x.lv||1)===S.level):[];
+ sess.ews=S.settings.english?shuffle(sess.list.filter(w=>w.en)).slice(0,sess.mood==='animado'?2:1):[];
+ if(sess.levelUp)sfx.fanfare();else sfx.ok();confetti(90);
+ render(`<div class="end">
+  <div class="trophy">🏁</div><h2>Missão completa, ${esc(N())}!</h2>
+  <div class="stats">
+   <div class="card stat">⭐ <b>+${sess.stars}</b><small>estrelas</small></div>
+   <div class="card stat">🎯 <b>${sess.first}/${n}</b><small>de primeira</small></div>
+   <div class="card stat">🃏 <b>${sess.newStickers.length}</b><small>figurinhas novas</small></div>
+  </div>
+  ${sess.levelUp?`<div class="card levelup"><div class="rays"></div><div>🎉 Você subiu para o nível ${S.level}: ${LEVELS[S.level].name}!</div>${newPortals.length?`<div>🌀 Portais abertos: ${newPortals.map(p=>p.emoji+' '+esc(p.name)).join(', ')}</div>`:''}</div>`:''}
+  ${sess.ews.length?`<div class="card secret"><div class="secret-title">🕵️ Mensagem secreta em inglês! Toque para decifrar.</div>${sess.ews.map((w,k)=>`<button class="secret-word" id="sw${k}" onclick="G.sayEn(${k})"><span>${w.e}</span><span class="reading">${esc(disp(w.en))}</span><span>🔊</span></button>`).join('')}</div>`:''}
+  ${unlocked.length?`<div class="card prize">🎁 Prêmio desbloqueado: ${unlocked.map(r=>esc(r.title)).join(', ')}!<button class="btn" onclick="G.rewards()">Abrir o baú</button></div>`:''}
+  <div class="menu row2"><button class="btn big album" onclick="G.album()">📒 Álbum</button><button class="btn big go" onclick="G.home()">🏠 Início</button></div>
+ </div>`);
+ let msg=`Missão completa, ${N()}!`;if(sess.levelUp)msg+=` Você subiu para o nível ${S.level}!`;if(newPortals.length)msg+=' Novos portais misteriosos se abriram!';if(sess.ews.length)msg+=' Tem uma mensagem secreta em inglês esperando por você.';
+ speak(msg);
+}
+
+function album(){
+ checkRewards();
+ const ts=S.themes.filter(t=>t.words.length&&(t.on||ownedIn(t))),sp=S.rewards.filter(r=>r.type==='sticker');
+ render(`${topbar()}<h2 class="h">📒 Álbum do ${esc(N())}</h2><p class="sub">${stickerCount()} figurinhas coletadas</p>
+ <div class="pages">${ts.map(t=>{const own=ownedIn(t),tot=t.words.length;
+  if(!isOpen(t))return `<div class="page locked"><span class="em">${t.emoji}</span><b>???</b><small>🔒 Nível ${t.lv||1}</small></div>`;
+  return `<button class="page" style="--c:${t.color}" onclick="G.page('${t.id}')"><span class="em">${t.emoji}</span><b>${esc(t.name)}</b><div class="bar"><i style="width:${Math.round(100*own/tot)}%"></i></div><small>${own}/${tot}${own===tot?' 🏆':''}</small></button>`}).join('')}
+ ${sp.length?`<button class="page special" onclick="G.page('__special')"><span class="em">⭐</span><b>Especiais</b><small>${specialOwned()}/${sp.length}</small></button>`:''}</div>
+ <div class="sec-title">🎩 Chapéus do Bip <small class="hint">toque para ele usar</small></div>
+ <div class="stickers wardrobe">${HATS.map((h,i)=>S.bip.hats.includes(h[0])?`<button class="sticker ${S.bip.wear===h[0]?'on':''}" onclick="G.wear(${i})"><span class="em">${h[0]}</span><small>${hatName(h)}</small></button>`:`<div class="sticker locked"><span class="em">${h[0]}</span><small>Saia numa caixa</small></div>`).join('')}</div>`);
+}
+function page(id){
+ if(id==='__special'){
+  const rs=S.rewards.filter(r=>r.type==='sticker');
+  return render(`${topbar()}<button class="back" onclick="G.album()">← Álbum</button><h2 class="h">⭐ Especiais</h2><p class="sub">Figurinhas raras que só saem do baú de prêmios!</p>
+  <div class="stickers">${rs.map(r=>S.unlocked[r.id]?`<div class="sticker shiny"><span class="em">${esc(r.emoji)}</span><small>${esc(r.title)}</small></div>`:`<div class="sticker locked"><span class="em">${esc(r.emoji)}</span><small>${esc(condText(r))}</small></div>`).join('')}</div>`);
+ }
+ const t=themeById(id);if(!t)return album();
+ render(`${topbar()}<button class="back" onclick="G.album()">← Álbum</button><h2 class="h">${t.emoji} ${esc(t.name)}</h2><p class="sub">${ownedIn(t)} de ${t.words.length} figurinhas</p>
+ <div class="stickers">${t.words.map((w,k)=>{const s=S.stickers[wkey(t,w)];return s?`<button class="sticker ${s.gold?'gold':s.shiny?'shiny':''}" onclick="G.stk('${t.id}',${k})"><span class="em">${w.e}</span><span class="reading">${esc(disp(w.w))}</span></button>`:`<div class="sticker locked"><span class="em">${w.e}</span><span>?</span></div>`}).join('')}</div>`);
+}
+function stk(tid,k){
+ const t=themeById(tid),w=t&&t.words[k];if(!w)return;
+ const inf=info(w),st=S.words[wkey(t,w)]||{first:0},sh=S.stickers[wkey(t,w)]||{};
+ cur={w};sfx.sparkle();
+ openModal(`<div class="pic big ${sh.shiny||sh.gold?'shinyfx':''}">${w.e}</div>
+ <div class="word reading karaoke">${inf.syls.map((s,i)=>`<span class="syl" style="--i:${i}">${esc(disp(s))}</span>`).join('<span class="dash">-</span>')}</div>
+ <div class="row"><button class="btn" onclick="G.say()">🔊 Ouvir</button>${S.settings.english&&w.en?`<button class="btn album" onclick="G.sayEnW()">🇺🇸 ${esc(disp(w.en))}</button>`:''}</div>
+ ${w.c?`<div class="fact"><div><b>Você sabia?</b> ${esc(w.c)}</div><button class="spk" onclick="G.sayFact()" aria-label="Ouvir curiosidade">🔊</button></div>`:''}
+ <p class="sub">${sh.gold?'🥇 Figurinha dourada, superrara!':sh.shiny?'✨ Figurinha brilhante!':`Leia de primeira mais ${Math.max(1,3-st.first)} ${3-st.first>1?'vezes':'vez'} para ela ficar brilhante ✨`}</p>
+ <button class="btn go" onclick="G.closeModal()">Fechar</button>`);
+ speak(w.w);
+}
+
+function rewards(){
+ checkRewards();const rs=visibleRewards();
+ render(`${topbar()}<h2 class="h">🎁 Baú de prêmios</h2><p class="sub">Complete missões para abrir os cadeados!</p>
+ <div class="rewards">${rs.length?rs.map(r=>{const p=condProgress(r),un=!!S.unlocked[r.id];
+  return `<div class="card reward"><div class="em">${r.type==='video'?'🎬':esc(r.emoji||'🎁')}</div>
+  <div class="rbody"><b>${un?esc(r.title):(r.type==='video'?'Vídeo surpresa':'Figurinha surpresa')}</b><small>${esc(condText(r))}</small>${un?'':`<div class="bar"><i style="width:${Math.round(100*p.cur/p.goal)}%"></i></div><small>${p.cur}/${p.goal}</small>`}</div>
+  ${un?(r.type==='video'?`<button class="btn go" onclick="G.play('${r.id}')">▶ Ver</button>`:`<span class="chip">✅</span>`):'<span class="lock">🔒</span>'}</div>`}).join('')
+  :'<div class="card">O baú ainda está vazio. Peça para um adulto colocar prêmios! 🔒</div>'}</div>`);
+}
+let ytp=null,ytLoad=null,ytWatch=null;
+function loadYT(){
+ if(window.YT&&window.YT.Player)return Promise.resolve();
+ if(ytLoad)return ytLoad;
+ ytLoad=new Promise((res,rej)=>{
+  const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(prev)try{prev()}catch(e){};res();};
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>rej(new Error('net'));document.head.appendChild(sc);
+  setTimeout(()=>rej(new Error('timeout')),9000);
+ }).catch(e=>{ytLoad=null;throw e;});
+ return ytLoad;
+}
+const VERR={2:'o link do vídeo está errado',5:'o navegador não conseguiu tocar este vídeo',100:'o vídeo saiu do ar ou é privado',101:'o dono do vídeo não deixa ele tocar fora do YouTube',150:'o dono do vídeo não deixa ele tocar fora do YouTube',153:'o YouTube bloqueou a exibição porque o app foi aberto direto do arquivo ou dentro de outro app'};
+function vIcon(t,hide){const i=$('#vicon');if(i){i.textContent=t;i.classList.toggle('hide',!!hide);}}
+function vMsg(h){const m=$('#vmsg');if(m)m.innerHTML=h;}
+function videoError(r,code){
+ S.videoErr=S.videoErr||{};S.videoErr[r.id]={code,at:Date.now()};save();clearTimeout(ytWatch);
+ vIcon('😴');vMsg(`Ops! Esse vídeo está dormindo. Peça ajuda a um adulto.<small>Para os pais: ${esc(VERR[code]||'erro '+code+' do YouTube')}.</small>`);
+}
+function play(id,test){
+ const r=S.rewards.find(x=>x.id===id);if(!r||(!test&&!S.unlocked[id])||!/^[\w-]{11}$/.test(r.videoId||''))return;
+ hush();
+ openModal(`<div class="video-wrap"><div id="ytp"></div><button class="vshield nosfx" onclick="G.vtoggle()" aria-label="Tocar ou pausar"><span class="vicon" id="vicon">⏳</span></button></div>
+ <div class="vmsg" id="vmsg">Carregando o vídeo…</div><button class="btn big" onclick="G.closeModal()">✖ Fechar vídeo</button>`,'video');
+ const http=/^https?:$/.test(location.protocol);
+ loadYT().then(()=>{
+  if(!$('#ytp'))return;
+  ytp=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:r.videoId,width:'100%',height:'100%',
+   playerVars:Object.assign({autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,fs:0,disablekb:1,iv_load_policy:3},http?{origin:location.origin}:{}),
+   events:{
+    onReady:e=>{try{e.target.playVideo();}catch(x){}vMsg('');ytWatch=setTimeout(()=>{if(ytp&&ytp.getPlayerState&&ytp.getPlayerState()!==1){vIcon('▶');vMsg('Toque no ▶ para começar!');}},4000);},
+    onStateChange:e=>{const st=e.data;if(st===1){vIcon('',true);vMsg('');}else if(st===2){vIcon('▶');}else if(st===3){vIcon('⏳');}else if(st===0){vIcon('🎬');vMsg('Fim! Que tal mais uma missão?');}},
+    onError:e=>videoError(r,e.data)
+   }});
+ }).catch(()=>{
+  const w=$('.video-wrap');if(!w)return;
+  w.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${r.videoId}?rel=0&playsinline=1&autoplay=1&iv_load_policy=3&fs=0" title="${esc(r.title)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  vMsg('');
+ });
+}
+function vtoggle(){
+ if(!ytp||!ytp.getPlayerState)return;const st=ytp.getPlayerState();
+ if(st===1){ytp.pauseVideo();}else if(st===0){ytp.seekTo(0);ytp.playVideo();}else{ytp.playVideo();}
+}
+function openModal(html,cls){
+ closeModal();const b=document.createElement('div');b.className='modal-back';b.id='modal';
+ b.innerHTML=`<div class="modal card ${cls||''}" role="dialog" aria-modal="true">${html}</div>`;
+ b.addEventListener('click',e=>{if(e.target===b&&cls!=='gate'&&cls!=='boxm')closeModal();});
+ document.body.appendChild(b);
+}
+function closeModal(){clearTimeout(ytWatch);if(ytp){try{ytp.destroy();}catch(e){}ytp=null;}const m=$('#modal');if(m)m.remove();}
+
+/* ================= ÁREA DOS PAIS ================= */
+function gate(){
+ const a=6+rand(4),b=6+rand(4);gateAns=a*b;
+ openModal(`<h3 class="h">🔒 Área dos pais</h3><p class="sub">Para entrar, responda:</p><div class="gate-q">${a} × ${b} = ?</div>
+ <input id="gateIn" class="inp big" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')G.gateOk()">
+ <div class="row"><button class="btn ghost" onclick="G.closeModal()">Cancelar</button><button class="btn go" onclick="G.gateOk()">Entrar</button></div><p id="gateMsg" class="msg err"></p>`,'gate');
+ setTimeout(()=>{const i=$('#gateIn');if(i)i.focus();},80);
+}
+function gateOk(){const v=Number(($('#gateIn')||{}).value);if(v===gateAns){closeModal();admin('progresso');}else{gate();const m=$('#gateMsg');if(m)m.textContent='Resposta errada. Tente esta outra.';}}
+
+const fmtDate=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const themeOptions=sel=>S.themes.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${t.emoji} ${esc(t.name)}</option>`).join('');
+const lvOptions=sel=>[1,2,3,4].map(l=>`<option value="${l}" ${Number(sel)===l?'selected':''}>Abre no nível ${l}</option>`).join('');
+const storageWarn=()=>storageOK?'':`<div class="warnbox">⚠️ Este navegador não está guardando os dados, então temas novos e progresso somem ao fechar ou trocar de app. Isso acontece quando o arquivo é aberto dentro de outro app (como a pré-visualização do Claude ou de um e-mail). Abra o arquivo direto no Safari ou no Chrome, ou hospede-o num site.</div>`;
+let lastWordTheme=null;
+const ADMIN={
+ progresso(){
+  const lv=LEVELS[S.level],total=S.themes.reduce((a,t)=>a+t.words.length,0);
+  const learned=S.themes.reduce((a,t)=>a+t.words.filter(w=>(S.words[wkey(t,w)]||{}).first>0).length,0);
+  const pats=[...new Set([...Object.keys(S.pErr),...Object.keys(S.pOk)])].map(k=>({k,e:S.pErr[k]||0,o:S.pOk[k]||0})).sort((a,b)=>(b.e/(b.e+b.o+1))-(a.e/(a.e+a.o+1)));
+  const hard=[];S.themes.forEach(t=>t.words.forEach(w=>{const st=S.words[wkey(t,w)];if(st&&st.err>0)hard.push({t,w,st});}));
+  hard.sort((a,b)=>(b.st.err-b.st.first)-(a.st.err-a.st.first));
+  const moods={};S.history.slice(0,20).forEach(h=>moods[h.mood]=(moods[h.mood]||0)+1);
+  const lim=Number(S.settings.limit)||0,open=S.themes.filter(t=>t.on&&isOpen(t)).length;
+  return `${storageWarn()}<div class="card"><h3>Resumo de ${esc(N())}</h3><div class="kpis">
+   <div class="kpi"><small>Nível</small><b>${S.level}. ${lv.name}</b><small>${S.level<4?`${S.levelProgress}/${S.settings.levelUpAt} para subir`:'nível máximo'}</small></div>
+   <div class="kpi"><small>Missões</small><b>${S.missions}</b><small>hoje: ${S.byDay[today()]||0}${lim?`/${lim}`:''}</small></div>
+   <div class="kpi"><small>Palavras lidas de primeira</small><b>${learned}/${total}</b></div>
+   <div class="kpi"><small>Portais abertos</small><b>${open}/${S.themes.filter(t=>t.on).length}</b><small>🃏 ${stickerCount()} · ⭐ ${S.stars}</small></div>
+  </div></div>
+  <div class="card"><h3>Sílabas que pedem atenção</h3><div class="list">${pats.length?pats.map(p=>`<div class="li"><span>${esc(p.k)}</span><span>✅ ${p.o} · ❌ ${p.e}<span class="mini"><i style="width:${Math.round(100*p.o/((p.o+p.e)||1))}%"></i></span></span></div>`).join(''):'<p class="hint">Ainda sem dados. Depois de algumas missões aparece aqui o que está fácil e o que está difícil.</p>'}</div></div>
+  <div class="card"><h3>Palavras mais difíceis</h3><div class="list">${hard.length?hard.slice(0,8).map(h=>`<div class="li"><span>${h.w.e} <b>${esc(h.w.w)}</b> <small class="hint">${esc(h.t.name)}</small></span><span>❌ ${h.st.err} · ✅ ${h.st.first}</span></div>`).join(''):'<p class="hint">Nenhuma palavra difícil por enquanto.</p>'}</div></div>
+  <div class="card"><h3>Humor nas últimas missões</h3><div class="row" style="justify-content:flex-start">${Object.keys(MOODS).map(k=>`<span class="chip">${MOODS[k].emoji} ${moods[k]||0}</span>`).join('')}</div></div>
+  <div class="card"><h3>Últimas missões</h3><div class="list">${S.history.length?S.history.slice(0,8).map(h=>`<div class="li"><span>${(MOODS[h.mood]||{}).emoji||''} ${esc(h.theme)} <small class="hint">${fmtDate(h.d)}</small></span><span>🎯 ${h.first}/${h.total}</span></div>`).join(''):'<p class="hint">Nenhuma missão ainda.</p>'}</div></div>`;
+ },
+ temas(){
+  const cnt=t=>{const c=[0,0,0,0];t.words.forEach(w=>c[info(w).level]++);return c;};
+  return `${storageWarn()}
+  <div class="card"><h3>✨ Novos temas com IA</h3><p class="hint">Escreva um ou vários temas separados por vírgula. Copie o prompt, cole numa IA (o Claude, por exemplo), copie a resposta inteira e cole aqui. O app classifica cada palavra no nível de leitura certo.</p>
+  <div class="form"><label>Temas<input id="aiTheme" class="inp" placeholder="trens, abelhas, Marte"></label>
+  <button class="btn small" onclick="G.makePrompt()">1. Gerar e copiar prompt</button>
+  <textarea id="aiPrompt" class="inp" readonly placeholder="O prompt aparece aqui"></textarea>
+  <label>2. Resposta da IA<textarea id="aiJson" class="inp" placeholder="Cole aqui a resposta da IA"></textarea></label>
+  <div class="row" style="justify-content:flex-start"><button class="btn small ghost" onclick="G.pasteJson()">📋 Colar</button>
+   <label class="sw"><input type="checkbox" id="aiOn" checked> Liberar logo para o ${esc(N())}</label>
+   <select id="aiLv" class="inp mini">${lvOptions(S.level)}</select></div>
+  <button class="btn small go" onclick="G.importTheme()">3. Importar</button><div id="aiMsg" class="msg"></div></div></div>
+  <div class="card"><h3>Temas (${S.themes.length})</h3><p class="hint">Desmarque para esconder um tema. Temas que abrem num nível acima do atual aparecem para o ${esc(N())} como portais misteriosos trancados.</p>
+  <div class="list">${S.themes.map(t=>{const c=cnt(t);return `<div class="li col" id="th-${t.id}"><div class="li-top"><label class="sw"><input type="checkbox" ${t.on?'checked':''} onchange="G.toggleTheme('${t.id}',this.checked)"> ${t.emoji} <b>${esc(t.name)}</b></label>
+   <span class="row"><select class="inp mini" onchange="G.setLv('${t.id}',this.value)">${lvOptions(t.lv||1)}</select><button class="icon-btn" onclick="G.delTheme('${t.id}')" aria-label="Excluir tema">🗑</button></span></div>
+   <div class="hint">${t.words.length} palavras. Nível 1: ${c[1]}, nível 2: ${c[2]}, nível 3: ${c[3]}${(t.lv||1)<=1&&c[1]<3?'. Precisa de pelo menos 3 palavras de nível 1 para aparecer no nível 1.':''}</div>
+   <details><summary>Revisar palavras</summary><div class="list">${t.words.map((w,k)=>{const i=info(w);return `<div class="li"><span>${w.e} <b>${esc(w.s)}</b> <span class="badge l${i.level}">N${i.level}</span> <small class="hint">${esc(w.en||'')}</small></span><button class="icon-btn" onclick="G.delWord('${t.id}',${k})" aria-label="Excluir palavra">🗑</button></div>`}).join('')||'<p class="hint">Sem palavras ainda.</p>'}</div></details></div>`}).join('')}</div></div>
+  <div class="card"><h3>Adicionar palavra</h3><div class="form">
+   <label>Tema<select id="nwTheme" class="inp">${themeOptions(lastWordTheme)}</select></label>
+   <label>Palavra<input id="nwW" class="inp" placeholder="FOGUETE"></label>
+   <label>Sílabas, separadas por hífen<input id="nwS" class="inp" placeholder="FO-GUE-TE"></label>
+   <label>Emoji<input id="nwE" class="inp" placeholder="🚀"></label>
+   <label>Em inglês<input id="nwEn" class="inp" placeholder="rocket"></label>
+   <label>Curiosidade (uma frase)<input id="nwC" class="inp" placeholder="O foguete sobe empurrando gases para baixo!"></label>
+   <button class="btn small" onclick="G.addWord()">Adicionar palavra</button><div id="nwMsg" class="msg"></div></div></div>
+  <div class="card"><h3>Criar tema vazio</h3><div class="form"><label>Nome<input id="ntName" class="inp" placeholder="Trens"></label><label>Emoji<input id="ntEmoji" class="inp" placeholder="🚂"></label><button class="btn small" onclick="G.addTheme()">Criar tema</button><div id="ntMsg" class="msg"></div></div></div>`;
+ },
+ premios(){
+  return `${storageWarn()}<div class="card"><h3>Prêmios cadastrados</h3><p class="hint">Para o ${esc(N())}, prêmios trancados aparecem como “surpresa”. Os vídeos sugeridos são do Show da Luna e do Mundo Bita. Toque em ▶ para testar cada um.</p>${/^https?:$/.test(location.protocol)?'':`<div class="warnbox" style="margin-bottom:10px">🎬 O app está aberto direto do arquivo. Nesse modo o YouTube normalmente se recusa a tocar vídeos e a tela fica preta. Para os vídeos funcionarem, o app precisa estar hospedado num site (veja o passo a passo que o Claude te passou).</div>`}<div class="list">${S.rewards.map(r=>{const p=condProgress(r),un=!!S.unlocked[r.id];
+   return `<div class="li"><span>${r.type==='video'?'🎬':esc(r.emoji)} <b>${esc(r.title)}</b><br><small class="hint">${esc(condText(r))}: ${un?'✅ liberado':`🔒 ${p.cur}/${p.goal}`}${S.videoErr&&S.videoErr[r.id]?` · ⚠️ ${esc(VERR[S.videoErr[r.id].code]||'erro '+S.videoErr[r.id].code)}`:''}</small></span>
+   <span class="row">${r.type==='video'?`<button class="icon-btn" onclick="G.testVideo('${r.id}')" title="Testar">▶</button>`:''}${un?'':`<button class="icon-btn" onclick="G.unlockNow('${r.id}')" title="Liberar agora">🔓</button>`}<button class="icon-btn" onclick="G.delReward('${r.id}')" aria-label="Excluir prêmio">🗑</button></span></div>`}).join('')||'<p class="hint">Nenhum prêmio ainda.</p>'}</div></div>
+  <div class="card"><h3>Novo prêmio</h3><div class="form">
+   <label>Nome do prêmio<input id="rwT" class="inp" placeholder="Vídeo do vulcão"></label>
+   <label>Tipo<select id="rwType" class="inp" onchange="G.rwForm()"><option value="video">🎬 Vídeo do YouTube</option><option value="sticker">🃏 Figurinha especial</option></select></label>
+   <label id="rwVidL">Link do vídeo<input id="rwV" class="inp" placeholder="https://www.youtube.com/watch?v=…"></label>
+   <label id="rwEmoL" hidden>Emoji da figurinha<input id="rwE" class="inp" placeholder="🦄"></label>
+   <label>Como ganhar<select id="rwC" class="inp" onchange="G.rwForm()"><option value="missions">Completar missões</option><option value="level">Chegar a um nível</option><option value="stickers">Juntar figurinhas</option><option value="page">Completar uma página do álbum</option></select></label>
+   <label id="rwValL">Quantidade<input id="rwN" class="inp" type="number" min="1" value="5"></label>
+   <label id="rwPageL" hidden>Página<select id="rwP" class="inp">${themeOptions()}</select></label>
+   <button class="btn small go" onclick="G.addReward()">Adicionar prêmio</button><div id="rwMsg" class="msg"></div>
+   <p class="hint">🎬 O vídeo toca dentro do app, sem abrir o YouTube, e as sugestões no fim ficam limitadas ao mesmo canal. Se nenhum vídeo carregar, hospede este arquivo num site (como o GitHub Pages): o YouTube às vezes bloqueia vídeos em arquivos abertos direto do aparelho.</p></div></div>`;
+ },
+ ajustes(){
+  const s=S.settings;
+  return `${storageWarn()}<div class="card"><h3>Ajustes</h3><div class="form">
+   <label>Nome da criança<input id="stName" class="inp" value="${esc(S.name)}"></label>
+   <label>Nível de leitura<select id="stLevel" class="inp">${[1,2,3,4].map(l=>`<option value="${l}" ${S.level===l?'selected':''}>${l}. ${LEVELS[l].name}: ${LEVELS[l].desc}</option>`).join('')}</select></label>
+   <label>Palavras lidas de primeira para subir de nível<input id="stUp" class="inp" type="number" min="3" max="100" value="${s.levelUpAt}"></label>
+   <label>Missões por dia (0 = sem limite)<input id="stLim" class="inp" type="number" min="0" max="20" value="${s.limit}"></label>
+   <label>Velocidade da voz<select id="stRate" class="inp"><option value="0.75" ${s.rate<=0.75?'selected':''}>Devagar</option><option value="0.9" ${s.rate>0.75&&s.rate<1?'selected':''}>Normal</option><option value="1" ${s.rate>=1?'selected':''}>Rápida</option></select></label>
+   <label class="sw"><input type="checkbox" id="stEn" ${s.english?'checked':''}> Mensagem secreta em inglês</label>
+   <label class="sw"><input type="checkbox" id="stSnd" ${s.sound?'checked':''}> Efeitos sonoros</label>
+   <label class="sw"><input type="checkbox" id="stVid" ${s.videos?'checked':''}> Vídeos no baú de prêmios</label>
+   <button class="btn small go" onclick="G.saveSettings()">Salvar ajustes</button><div id="stMsg" class="msg"></div></div></div>
+  <div class="card"><h3>Backup</h3><p class="hint">O progresso fica salvo neste aparelho e neste navegador. Exporte para levar a outro aparelho.</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn small" onclick="G.exportData()">⬇️ Exportar</button><label class="btn small">⬆️ Importar<input type="file" accept="application/json,.json" hidden onchange="G.importData(this)"></label></div></div>
+  <div class="card"><h3>Recomeçar</h3><div class="row" style="justify-content:flex-start"><button class="btn small ghost" onclick="G.resetProgress()">Zerar progresso</button><button class="btn small ghost" onclick="G.resetAll()">Restaurar tudo</button></div>
+   <p class="hint">Zerar progresso mantém temas, prêmios e ajustes. Restaurar tudo volta ao app original.</p></div>`;
+ }
+};
+function admin(tab,keep){
+ hush();if(tab)atab=tab;
+ const tabs=[['progresso','📈 Progresso'],['temas','🧩 Temas'],['premios','🎁 Prêmios'],['ajustes','⚙️ Ajustes']];
+ render(`<div class="admin"><div class="admin-head"><h2>Painel dos pais</h2><button class="btn small" onclick="G.home()">Sair</button></div>
+ <div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${k===atab?'on':''}" onclick="G.admin('${k}')">${l}</button>`).join('')}</div>
+ <div class="admin-body">${ADMIN[atab]()}</div></div>`,keep);
+}
+function setMsg(id,text,err){const m=$('#'+id);if(m){m.textContent=text;m.className='msg'+(err?' err':'');}}
+function persist(okText){const ok=save();toast(ok?'✅ '+okText:'⚠️ Não consegui salvar neste navegador');}
+function slugUnique(name){
+ const b=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tema';
+ let id=b,i=2;while(S.themes.some(t=>t.id===id))id=b+'-'+(i++);return id;
+}
+function mkWord(w,s,e,en,c,t){
+ w=U(String(w||'').trim());e=String(e||'').trim();
+ s=U(String(s||'').trim());if(!s.includes('-'))s=s.replace(/[\s·•.|/]+/g,'-');s=s.replace(/\s*-\s*/g,'-').replace(/^-|-$/g,'');
+ if(!w||!s||!e)return {ok:false,err:'faltou palavra, sílabas ou emoji'};
+ if(/[\s-]/.test(w))return {ok:false,err:'palavra composta'};
+ if(s.replace(/-/g,'')!==w)return {ok:false,err:'as sílabas não formam a palavra'};
+ if(t&&t.words.some(x=>U(x.w)===w))return {ok:false,err:'repetida'};
+ return {ok:true,word:{w,s,e,en:String(en||'').trim().toLowerCase(),c:String(c||'').trim()}};
+}
+function makePrompt(){
+ const raw=($('#aiTheme').value||'').trim();if(!raw)return setMsg('aiMsg','Escreva pelo menos um tema.',true);
+ const temas=raw.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+ const p=`Crie ${temas.length>1?temas.length+' temas':'um tema'} de leitura para uma criança de 6 anos que está aprendendo a ler em português do Brasil pelo método fônico. Ela adora ciências e engenharia.
+${temas.length>1?'Temas':'Tema'}: ${temas.map(x=>'"'+x+'"').join(', ')}.
+
+Regras para CADA tema:
+- 14 palavras simples (uma palavra só, sem hífen nem espaço), concretas, conhecidas por crianças e ligadas ao tema. Cada uma precisa ser representada por UM emoji claro, sem repetir emoji no mesmo tema.
+- Distribuição: 5 palavras de 1 ou 2 sílabas só simples (consoante + vogal, como BO-LA, LU-A); 4 palavras de 3 ou mais sílabas só simples (como CO-ME-TA); 5 palavras com sílabas complexas (LH, NH, CH, BR, PL, ÃO, final em consoante).
+- Separação silábica correta, em MAIÚSCULAS, com hífen. Juntando as sílabas, tem que formar exatamente a palavra.
+- Tradução simples para o inglês, em minúsculas.
+- Uma curiosidade científica verdadeira, de uma frase curta, que uma criança de 6 anos entenda.
+
+Responda APENAS com JSON válido, sem nenhum texto antes ou depois, neste formato (uma lista, mesmo que seja um tema só):
+[{"nome":"Nome do tema","emoji":"🙂","palavras":[{"palavra":"BOLA","silabas":"BO-LA","emoji":"⚽","ingles":"ball","curiosidade":"..."}]}]`;
+ const ta=$('#aiPrompt');ta.value=p;
+ const fallback=()=>{ta.focus();ta.select();setMsg('aiMsg','Prompt pronto. Selecione e copie o texto acima.');};
+ try{navigator.clipboard.writeText(p).then(()=>setMsg('aiMsg','Prompt copiado! Agora cole na IA e traga a resposta.'),fallback);}catch(e){fallback();}
+}
+function pasteJson(){
+ try{navigator.clipboard.readText().then(t=>{$('#aiJson').value=t;setMsg('aiMsg','Resposta colada. Agora toque em Importar.');},()=>setMsg('aiMsg','Não tenho permissão para colar. Toque e segure na caixa e escolha Colar.',true));}
+ catch(e){setMsg('aiMsg','Toque e segure na caixa e escolha Colar.',true);}
+}
+function parseLoose(raw){
+ let s=String(raw||'').replace(/```(json)?/gi,'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").trim();
+ const a=Math.min(...['[','{'].map(c=>{const i=s.indexOf(c);return i<0?Infinity:i;}));
+ if(a===Infinity)throw new Error('sem json');
+ const close=s[a]==='['?']':'}';s=s.slice(a,s.lastIndexOf(close)+1).replace(/,\s*([}\]])/g,'$1');
+ return JSON.parse(s);
+}
+function importTheme(){
+ let d;try{d=parseLoose($('#aiJson').value);}catch(e){return setMsg('aiMsg','Não consegui ler a resposta. Confira se colou a resposta inteira, ou peça para a IA mandar de novo só o JSON.',true);}
+ const list=Array.isArray(d)?(d.length&&(d[0].palavra||d[0].silabas)?[{nome:$('#aiTheme').value,palavras:d}]:d):(d.temas||d.themes||[d]);
+ const on=$('#aiOn').checked,lv=parseInt($('#aiLv').value,10)||1,report=[],skippedAll=[];let lastId=null;
+ list.forEach(td=>{
+  const name=String(td.nome||td.name||'Tema novo').trim(),arr=td.palavras||td.words||[];
+  if(!Array.isArray(arr)||!arr.length)return;
+  let t=S.themes.find(x=>U(x.name)===U(name));
+  if(!t){t={id:slugUnique(name),name,emoji:String(td.emoji||'✨').trim()||'✨',color:pick(PASTELS),lv,on,words:[]};S.themes.push(t);}
+  else{t.on=t.on||on;}
+  let added=0;arr.forEach(p=>{const r=mkWord(p.palavra||p.w,p.silabas||p.s,p.emoji||p.e,p.ingles||p.en,p.curiosidade||p.c,t);if(r.ok){t.words.push(r.word);added++;}else skippedAll.push(`${U(p.palavra||p.w||'?')} (${r.err})`);});
+  report.push(`${t.emoji} ${name}: ${added} palavras`);lastId=t.id;
+ });
+ if(!report.length)return setMsg('aiMsg','A resposta não tinha nenhuma lista de palavras.',true);
+ persist(report.length>1?`${report.length} temas importados`:'Tema importado');
+ admin('temas',true);
+ setMsg('aiMsg',`Importado: ${report.join(' · ')}.${skippedAll.length?` Ficaram de fora: ${skippedAll.slice(0,8).join(', ')}${skippedAll.length>8?'…':''}.`:''}`);
+ const el=lastId&&$('#th-'+lastId);if(el){el.classList.add('flash');}
+}
+function addTheme(){
+ const name=($('#ntName').value||'').trim(),emoji=($('#ntEmoji').value||'').trim()||'✨';
+ if(!name)return setMsg('ntMsg','Dê um nome ao tema.',true);
+ if(S.themes.some(t=>U(t.name)===U(name)))return setMsg('ntMsg','Já existe um tema com esse nome.',true);
+ const id=slugUnique(name);S.themes.push({id,name,emoji,color:pick(PASTELS),lv:S.level,on:true,words:[]});lastWordTheme=id;
+ persist('Tema criado');admin('temas',true);
+ setMsg('ntMsg',`“${name}” criado. Ele já está selecionado em Adicionar palavra: coloque pelo menos 3 palavras para virar portal.`);
+}
+function addWord(){
+ const t=themeById($('#nwTheme').value);if(!t)return;
+ const r=mkWord($('#nwW').value,$('#nwS').value,$('#nwE').value,$('#nwEn').value,$('#nwC').value,t);
+ if(!r.ok)return setMsg('nwMsg','Não deu: '+r.err+'.',true);
+ t.words.push(r.word);lastWordTheme=t.id;const lv=info(r.word).level;
+ persist('Palavra adicionada');admin('temas',true);
+ setMsg('nwMsg',`${r.word.e} ${r.word.w} entrou em ${t.name} (nível ${lv}). Pode adicionar a próxima.`);
+ const f=$('#nwW');if(f)f.focus({preventScroll:true});
+}
+function delTheme(id){const t=themeById(id);if(!t||!confirm(`Excluir o tema “${t.name}”?`))return;S.themes=S.themes.filter(x=>x.id!==id);persist('Tema excluído');admin('temas',true);}
+function delWord(id,k){const t=themeById(id);if(!t||!t.words[k]||!confirm(`Excluir a palavra ${t.words[k].w}?`))return;t.words.splice(k,1);persist('Palavra excluída');admin('temas',true);}
+function toggleTheme(id,on){const t=themeById(id);if(t){t.on=!!on;persist(on?'Tema ativado':'Tema escondido');}}
+function setLv(id,v){const t=themeById(id);if(t){t.lv=Math.min(4,Math.max(1,parseInt(v,10)||1));persist(`Abre no nível ${t.lv}`);}}
+function rwForm(){const v=$('#rwType').value==='video',c=$('#rwC').value;$('#rwVidL').hidden=!v;$('#rwEmoL').hidden=v;$('#rwPageL').hidden=c!=='page';$('#rwValL').hidden=c==='page';}
+function ytId(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);if(m)return m[1];return /^[\w-]{11}$/.test(u)?u:null;}
+function addReward(){
+ const title=($('#rwT').value||'').trim(),type=$('#rwType').value,ct=$('#rwC').value;
+ if(!title)return setMsg('rwMsg','Dê um nome ao prêmio.',true);
+ const r={id:'r-'+Date.now().toString(36),title,type,cond:{type:ct,value:Math.max(1,parseInt($('#rwN').value,10)||1)}};
+ if(type==='video'){r.videoId=ytId($('#rwV').value);if(!r.videoId)return setMsg('rwMsg','Não reconheci esse link do YouTube.',true);}
+ else r.emoji=($('#rwE').value||'').trim()||'🦄';
+ if(ct==='page'){r.cond.themeId=$('#rwP').value;r.cond.value=1;}
+ if(ct==='level'&&r.cond.value>4)r.cond.value=4;
+ S.rewards.push(r);persist('Prêmio adicionado');admin('premios',true);setMsg('rwMsg',`Prêmio “${title}” adicionado.`);
+}
+function unlockNow(id){S.unlocked[id]=Date.now();persist('Prêmio liberado');admin('premios',true);}
+function delReward(id){const r=S.rewards.find(x=>x.id===id);if(!r||!confirm(`Excluir o prêmio “${r.title}”?`))return;S.rewards=S.rewards.filter(x=>x.id!==id);delete S.unlocked[id];persist('Prêmio excluído');admin('premios',true);}
+function saveSettings(){
+ S.name=($('#stName').value||'').trim()||'Luca';
+ const nl=Math.min(4,Math.max(1,parseInt($('#stLevel').value,10)||1));if(nl!==S.level){S.level=nl;S.levelProgress=0;}
+ S.settings.levelUpAt=Math.min(100,Math.max(3,parseInt($('#stUp').value,10)||12));
+ S.settings.limit=Math.min(20,Math.max(0,parseInt($('#stLim').value,10)||0));
+ S.settings.rate=Number($('#stRate').value)||0.9;
+ S.settings.english=$('#stEn').checked;S.settings.sound=$('#stSnd').checked;S.settings.videos=$('#stVid').checked;
+ persist('Ajustes salvos');admin('ajustes',true);
+}
+function exportData(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='laboratorio-do-luca-backup.json';document.body.appendChild(a);a.click();a.remove();}
+function importData(input){
+ const f=input.files&&input.files[0];if(!f)return;const rd=new FileReader();
+ rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!Array.isArray(d.themes))throw 0;S=Object.assign(freshState(),d);S.contentVersion=d.contentVersion||1;S.settings=Object.assign(freshState().settings,d.settings||{});migrate();persist('Backup restaurado');admin('ajustes');}catch(e){alert('Esse arquivo não é um backup válido do Laboratório.');}};
+ rd.readAsText(f);
+}
+function resetProgress(){if(!confirm('Zerar todo o progresso? Temas, prêmios e ajustes continuam.'))return;Object.assign(S,{level:1,levelProgress:0,stars:0,missions:0,byDay:{},words:{},stickers:{},pErr:{},pOk:{},history:[],unlocked:{}});persist('Progresso zerado');admin('progresso');}
+function resetAll(){if(!confirm('Restaurar o app original? Tudo o que foi criado será apagado.'))return;S=freshState();persist('App restaurado');admin('progresso');}
+
+/* ================= AÇÕES ================= */
+window.G={
+ home,mood:moodScreen,pickMood,rethemes:themesScreen,pickTheme,lockedPortal,tapTile,pickSyl,choose,help,next,boxDone,bipTalk,
+ say:()=>{if(cur)speak(cur.w.w,'pt-BR',rate(),!!(sess&&sess.locked));},
+ sayFact:()=>{if(cur&&cur.w.c&&!(sess&&sess.locked))speak(cur.w.c);},
+ sayEn:k=>{if(!sess||!sess.ews||!sess.ews[k])return;const b=$('#sw'+k);if(b&&!b.classList.contains('open')){b.classList.add('open');sfx.sparkle();}speak(sess.ews[k].en,'en-US',0.85);},
+ sayEnW:()=>{if(cur)speak(cur.w.en,'en-US',0.85);},
+ album,page,stk,rewards,play:id=>play(id),testVideo:id=>play(id,true),vtoggle,tapBox,closeModal,
+ wear:i=>{const h=HATS[i];if(!h||!S.bip.hats.includes(h[0]))return;S.bip.wear=S.bip.wear===h[0]?'':h[0];save();sfx.sparkle();album();},gate,gateOk,admin,
+ makePrompt,pasteJson,importTheme,addTheme,addWord,delTheme,delWord,toggleTheme,setLv,
+ rwForm,addReward,unlockNow,delReward,saveSettings,exportData,importData,resetProgress,resetAll
+};
+load();
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}}catch(e){}
+home();
+})();
+</script>
+</body>
+</html>
